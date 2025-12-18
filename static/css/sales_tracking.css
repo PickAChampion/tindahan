@@ -1,0 +1,127 @@
+/* Only touch the sales page form & table, reuse layout from inventory.css */
+
+.vertical-form {
+    max-width: 100%;
+}
+
+.vertical-form input,
+.vertical-form select,
+.vertical-form button {
+    display: block;
+    width: 100%;
+    padding: 10px;
+    margin-top: 5px;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+}
+
+.vertical-form button {
+    background: #007bff;
+    color: white;
+    border: none;
+    cursor: pointer;
+    margin-top: 15px;
+    font-weight: bold;
+}
+
+.vertical-form button:hover {
+    background: #0056b3;
+}
+
+/* ANALYSIS SECTION STYLES */
+.analysis-section {
+    margin-bottom: 30px;
+    padding: 0 10px;
+}
+
+.section-title {
+    margin-bottom: 15px;
+    color: #333;
+    border-bottom: 2px solid #eee;
+    padding-bottom: 10px;
+}
+
+.analysis-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+}
+
+@media (max-width: 900px) {
+    .analysis-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+.chart-container {
+    position: relative;
+    height: 300px;
+    width: 100%;
+}
+
+.mix-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 15px;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.mix-select {
+    padding: 8px;
+    border-radius: 4px;
+    border: 1px solid #ccc;
+    font-size: 0.9rem;
+}
+
+.mix-table-wrapper {
+    max-height: 300px;
+    overflow-y: auto;
+}
+
+/* BADGES for Categories */
+.badge {
+    padding: 4px 8px;
+    border-radius: 12px;
+    font-size: 0.75rem;
+    color: white;
+    font-weight: bold;
+    display: inline-block;
+    white-space: nowrap;
+}
+
+.badge.cat-top-top { background-color: #28a745; } /* Green */
+.badge.cat-top-less { background-color: #17a2b8; } /* Cyan */
+.badge.cat-less-top {
+    background-color: #ffc107;
+    color: #333 !important;
+}
+
+.badge.cat-less-less { background-color: #dc3545; } /* Red */
+
+tr:hover .badge.cat-less-top {
+    color: #333 !important;
+}
+
+.table-responsive table {
+    width: 100%;
+    margin-top: 10px;
+    border-collapse: collapse;
+}
+
+.table-responsive th,
+.table-responsive td {
+    border: 1px solid #eee;
+    padding: 10px;
+    text-align: left;
+}
+
+.table-responsive th {
+    background: #f8f9fa;
+    font-weight: 600;
+}
+
+.table-responsive tr:hover {
+    color: inherit !important;
+}

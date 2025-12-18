@@ -1,0 +1,226 @@
+body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background: linear-gradient(to right top, #389ccf, #9bcbdd); 
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    margin: 0;
+    color: #333;
+    overflow: hidden;
+}
+
+.auth-wrapper {
+    background: #ffffff;
+    border-radius: 15px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+    width: 100%;
+    max-width: 450px;
+    padding: 40px;
+    text-align: center;
+    position: relative;
+    max-height: 90vh;
+    overflow-y: auto;
+}
+
+/* Header */
+.auth-header {
+    margin-bottom: 30px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+}
+
+.auth-header .logo-icon {
+    font-size: 3em;
+    color: #0096fa; 
+    margin-bottom: 10px;
+}
+
+.auth-header h2 {
+    font-size: 2.2em;
+    color: #333;
+    margin: 0;
+}
+
+/* Flash Messages */
+.flash {
+    padding: 12px 14px;
+    border-radius: 6px;
+    margin: 15px 0;
+    font-size: 0.95em;
+}
+
+.flash-success {
+    background: #d4edda;
+    color: #155724;
+}
+
+.flash-error {
+    background: #f8d7da;
+    color: #721c24;
+}
+
+.flash-info {
+    background: #d1ecf1;
+    color: #0c5460;
+}
+
+/* Form Toggle Buttons */
+.auth-form-toggle {
+    display: flex;
+    justify-content: center;
+    margin-bottom: 30px;
+    background: #f0f2f5;
+    border-radius: 10px;
+    padding: 5px;
+}
+
+.auth-form-toggle button {
+    flex: 1;
+    padding: 12px 20px;
+    border: none;
+    background: transparent;
+    cursor: pointer;
+    font-size: 1.1em;
+    font-weight: 600;
+    color: #666;
+    border-radius: 8px;
+    transition: all 0.3s ease;
+}
+
+.auth-form-toggle button.active {
+    background: #00a2ff;
+    color: #fff;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+}
+
+/* Forms */
+.auth-form {
+    display: none; 
+    opacity: 0;
+    transition: opacity 0.5s ease-in-out;
+}
+
+.auth-form.active {
+    display: block;
+    opacity: 1;
+}
+
+.auth-form h3 {
+    font-size: 1.8em;
+    color: #333;
+    margin-bottom: 25px;
+}
+
+.input-group {
+    margin-bottom: 20px;
+    text-align: left;
+}
+
+.input-group label {
+    display: block;
+    margin-bottom: 8px;
+    font-weight: 600;
+    color: #555;
+    font-size: 0.95em;
+}
+
+.input-group label i {
+    margin-right: 8px;
+    color: #00bbff;
+}
+
+.input-group input[type="text"],
+.input-group input[type="password"],
+.input-group input[type="email"] {
+    width: 100%;
+    padding: 12px 15px;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    font-size: 1em;
+    outline: none;
+    transition: border-color 0.3s ease, box-shadow 0.3s ease;
+}
+
+.input-group input[type="text"]:focus,
+.input-group input[type="password"]:focus,
+.input-group input[type="email"]:focus {
+    border-color: #00a2ff;
+    box-shadow: 0 0 0 3px rgba(106, 130, 251, 0.2);
+}
+
+.form-options {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 25px;
+    font-size: 0.9em;
+}
+
+.form-options label {
+    display: flex;
+    align-items: center;
+    color: #666;
+    cursor: pointer;
+}
+
+.form-options input[type="checkbox"] {
+    margin-right: 8px;
+}
+
+.form-options .forgot-password {
+    color: #6a82fb;
+    text-decoration: none;
+}
+
+.form-options .forgot-password:hover {
+    text-decoration: underline;
+}
+
+.auth-btn {
+    width: 100%;
+    padding: 15px;
+    background: #0088ff;
+    color: #fff;
+    border: none;
+    border-radius: 8px;
+    font-size: 1.2em;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.3s ease, transform 0.2s ease;
+}
+
+.auth-btn:hover {
+    background: #4a67ed;
+    transform: translateY(-2px);
+}
+
+/* Footer */
+.auth-footer {
+    margin-top: 30px;
+    font-size: 0.9em;
+    color: #888;
+}
+
+/* Responsive */
+@media (max-width: 500px) {
+    .auth-wrapper {
+        margin: 20px;
+        padding: 30px 20px;
+    }
+
+    .auth-header h2 {
+        font-size: 2em;
+    }
+
+    .auth-form-toggle button {
+        font-size: 1em;
+        padding: 10px 15px;
+    }
+
+    .auth-form h3 {
+        font-size: 1.6em;
+    }
+}

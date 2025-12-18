@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sales Tracking - Student Stall IMS</title>
+
+    <link rel="stylesheet" href="../static/css/inventory.css">
+    <link rel="stylesheet" href="../static/css/sales_tracking.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+        .modal { display: none; position: fixed; z-index: 1000; left: 0; top: 0; width: 100%; height: 100%; overflow: auto; background-color: rgba(0,0,0,0.4); }
+        .modal-content { background-color: #fefefe; margin: 10% auto; padding: 20px; border: 1px solid #888; width: 400px; border-radius: 8px; box-shadow: 0 4px 8px rgba(0,0,0,0.2); }
+        .close { color: #aaa; float: right; font-size: 28px; font-weight: bold; cursor: pointer; }
+        .close:hover { color: black; }
+        .badge-edit { background-color: #ffc107; color: #000; font-size: 0.75em; padding: 2px 5px; border-radius: 4px; }
+        .user-id { font-size: 0.85em; color: #666; display: block; }
+        /* Style for the stock indicator */
+        .stock-info { font-size: 0.85em; color: #666; margin-top: 4px; display: block; }
+    </style>
+</head>
+<body>
+<div class="dashboard-wrapper">
+    {% include '_sidebar.html' %}
+    <main class="main-content">
+        <header class="main-header">
+            <div class="header-title">
+                <h1>Sales Tracking</h1>
+                <p>Record sales and analyze product performance.</p>
+            </div>
+        </header>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+        <div class="flashes">
+            {% for category, msg in messages %}
+            <div class="flash flash-{{ category }}">{{ msg }}</div>
+            {% endfor %}
+        </div>
+        {% endif %}
+        {% endwith %}
+
+        <section class="analysis-section">
+            <h2 class="section-title"><i class="fas fa-chart-pie"></i> Product Mix Analysis</h2>
+            <div class="analysis-grid">
+                <div class="chart-card card">
+                    <h3>Performance Matrix (Amount vs. Quantity)</h3>
+                    <div class="chart-container">
+                        <canvas id="mixChart"></canvas>
+                    </div>
+                </div>
+
+                <div class="mix-list-card card">
+                    <div class="mix-header">
+                        <h3>Product Categories</h3>
+                        <select id="mixSorter" onchange="filterMixTable()" class="mix-select">
+                            <option value="all">Show All Categories</option>
+                            <option value="cat-top-top">Top Amount - Top Quantity</option>
+                            <option value="cat-top-less">Top Amount - Less Quantity</option>
+                            <option value="cat-less-top">Less Amount - Top Quantity</option>
+                            <option value="cat-less-less">Less Amount - Less Quantity</option>
+                        </select>
+                    </div>
+                    <div class="table-responsive mix-table-wrapper">
+                        <table id="mixTable">
+                            <thead>
+                                <tr>
+                                    <th>Product</th>
+                                    <th>Total Qty</th>
+                                    <th>Total Amount</th>
+                                    <th>Category</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% if mix_data %}
+                                    {% for item in mix_data %}
+                                    <tr class="mix-row {{ item.class_name }}">
+                                        <td><strong>{{ item.name }}</strong></td>
+                                        <td>{{ item.qty }}</td>
+                                        <td>₱{{ item.total }}</td>
+                                        <td><span class="badge {{ item.class_name }}">{{ item.category }}</span></td>
+                                    </tr>
+                                    {% endfor %}
+                                {% else %}
+                                    <tr><td colspan="4">No sales data to analyze yet.</td></tr>
+                                {% endif %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="inventory-controls" aria-labelledby="sales-heading">
+            <div class="split">
+                <div class="list-column">
+                    <h2 id="sales-heading">Recent Transactions</h2>
+                    <div class="table-responsive">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Product & Supplier</th> <th>Qty</th>
+                                    <th>Total</th>
+                                    <th>Sold By</th>
+                                    <th>Last Edit</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% if sales %}
+                                    {% for sale in sales %}
+                                    <tr>
+                                        <td>
+                                            <strong>{{ sale.product_name }}</strong>
+                                            <div style="font-size: 0.8em; color: #555;">Supplier: {{ sale.supplier_name or 'N/A' }}</div>
+                                            <div style="font-size: 0.75em; color: #888;">{{ sale.date }}</div>
+                                        </td>
+                                        <td>{{ sale.quantity }}</td>
+                                        <td>₱{{ sale.total }}</td>
+
+                                        <td>
+                                            <span class="user-id"><i class="fas fa-user-tag"></i> {{ sale.sold_by }}</span>
+                                        </td>
+
+                                        <td>
+                                            {% if sale.edited_by %}
+                                                <span class="user-id" title="{{ sale.edited_at }}">
+                                                    <i class="fas fa-pen"></i> {{ sale.edited_by }}
+                                                </span>
+                                            {% else %}
+                                                <span style="color: #ccc;">-</span>
+                                            {% endif %}
+                                        </td>
+
+                                        <td>
+                                            <button onclick="printReceipt('{{ sale.product_name }}', '{{ sale.quantity }}', '{{ sale.total }}', '{{ sale.date }}', '{{ sale.sold_by }}')" class="btn btn-sm btn-secondary" title="Print Receipt">
+                                                <i class="fas fa-print"></i>
+                                            </button>
+
+                                            <button onclick="openEditModal('{{ sale._id }}', '{{ sale.product_name }}', '{{ sale.quantity }}', '{{ sale.price }}', '{{ sale.customer_name }}')" class="btn btn-sm btn-primary" title="Edit Sale">
+                                                <i class="fas fa-edit"></i>
+                                            </button>
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+                                {% else %}
+                                    <tr><td colspan="6">No sales recorded yet.</td></tr>
+                                {% endif %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <aside class="form-column card add-product-card">
+                    <h3 class="card-title"><i class="fas fa-receipt"></i> Record New Sale</h3>
+                    <form action="{{ url_for('sales_tracking') }}" method="post" class="vertical-form">
+                        <div class="form-row">
+                            <label for="product_select">Product & Supplier</label>
+                            <select id="product_select" name="product_id" required onchange="updatePrice()" style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 4px;">
+                                <option value="" data-price="0" data-stock="0">-- Select Product (Supplier) --</option>
+                                {% if inventory_items %}
+                                    {% for item in inventory_items %}
+                                        <option value="{{ item._id }}"
+                                                data-price="{{ item.unit_price }}"
+                                                data-stock="{{ item.quantity }}">
+                                            {{ item.product_name }} ({{ item.supplier_name or 'N/A' }})
+                                        </option>
+                                    {% endfor %}
+                                {% else %}
+                                    <option value="" disabled>No products available.</option>
+                                {% endif %}
+                            </select>
+                            <span class="stock-info" id="stock_display">Select a product to see stock.</span>
+                        </div>
+                        <div class="form-row two-cols">
+                            <div>
+                                <label for="quantity">Quantity</label>
+                                <input type="number" id="quantity" name="quantity" min="1" required>
+                            </div>
+                            <div>
+                                <label for="price">Price (₱)</label>
+                                <input type="number" id="price" name="price" step="0.01" min="0" required readonly style="background-color: #f9f9f9;">
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <label for="customer_name">Customer (Optional)</label>
+                            <input type="text" id="customer_name" name="customer_name" placeholder="Enter name for loyalty points">
+                        </div>
+                        <div class="form-row form-actions">
+                            <button type="submit" class="btn btn-primary"><i class="fas fa-plus"></i> Record Sale</button>
+                        </div>
+                    </form>
+                </aside>
+            </div>
+        </section>
+    </main>
+</div>
+
+<div id="editSaleModal" class="modal">
+    <div class="modal-content">
+        <span class="close" onclick="closeEditModal()">&times;</span>
+        <h3>Edit Sale</h3>
+        <p style="font-size: 0.9em; color: #666; margin-bottom: 15px;">
+            Editing will automatically adjust inventory stock for the specific supplier.
+        </p>
+        <form id="editSaleForm" method="POST">
+            <div style="margin-bottom: 15px;">
+                <label>Product:</label>
+                <input type="text" id="edit_product_name" disabled style="width: 100%; padding: 8px; background: #f0f0f0; border: 1px solid #ddd;">
+            </div>
+            <div style="margin-bottom: 15px;">
+                <label>Quantity:</label>
+                <input type="number" name="quantity" id="edit_quantity" required min="1" style="width: 100%; padding: 8px;">
+            </div>
+            <div style="margin-bottom: 15px;">
+                <label>Unit Price:</label>
+                <input type="number" name="price" id="edit_price" required step="0.01" style="width: 100%; padding: 8px;">
+            </div>
+            <div style="margin-bottom: 15px;">
+                <label>Customer Name:</label>
+                <input type="text" name="customer_name" id="edit_customer_name" style="width: 100%; padding: 8px;">
+            </div>
+            <button type="submit" class="btn btn-primary" style="width: 100%;">Update Sale</button>
+        </form>
+    </div>
+</div>
+
+<script id="sales-data" type="application/json">
+{
+    "mix_data": {{ mix_data | tojson }},
+    "avg_qty": {{ avg_qty or 0 }},
+    "avg_total": {{ avg_total or 0 }}
+}
+</script>
+
+<script>
+    // --- UPDATED updatePrice Logic ---
+    function updatePrice() {
+        const select = document.getElementById('product_select');
+        const priceInput = document.getElementById('price');
+        const stockDisplay = document.getElementById('stock_display');
+        const quantityInput = document.getElementById('quantity');
+        
+        const selectedOption = select.options[select.selectedIndex];
+        const price = selectedOption.getAttribute('data-price');
+        const stock = selectedOption.getAttribute('data-stock');
+        
+        if(price) {
+            priceInput.value = price;
+            stockDisplay.textContent = "Available Stock: " + stock;
+            stockDisplay.style.color = (parseInt(stock) <= 5) ? "red" : "#666";
+            quantityInput.max = stock; // Prevent entering more than available
+        } else {
+            priceInput.value = "";
+            stockDisplay.textContent = "Select a product to see stock.";
+        }
+    }
+
+    // (Remaining chart, modal, and receipt logic stays the same)
+    const pageData = JSON.parse(document.getElementById('sales-data').textContent);
+    const rawData = pageData.mix_data;
+
+    const products = rawData.map(item => ({
+        x: item.qty,
+        y: item.total,
+        label: item.name,
+        category: item.category
+    }));
+
+    const ctx = document.getElementById('mixChart').getContext('2d');
+    const mixChart = new Chart(ctx, {
+        type: 'scatter',
+        data: {
+            datasets: [{
+                label: 'Products',
+                data: products,
+                backgroundColor: products.map(p => {
+                    if(p.category.includes('Top Amount - Top Quantity')) return '#28a745';
+                    if(p.category.includes('Top Amount - Less Quantity')) return '#17a2b8';
+                    if(p.category.includes('Less Amount - Top Quantity')) return '#ffc107';
+                    return '#dc3545';
+                }),
+                pointRadius: 6,
+                pointHoverRadius: 8
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: {
+                x: { title: { display: true, text: 'Total Quantity Sold' } },
+                y: { title: { display: true, text: 'Total Sales Amount (₱)' } }
+            }
+        }
+    });
+
+    function filterMixTable() {
+        const filterValue = document.getElementById('mixSorter').value;
+        const rows = document.querySelectorAll('.mix-row');
+        rows.forEach(row => {
+            row.style.display = (filterValue === 'all' || row.classList.contains(filterValue)) ? '' : 'none';
+        });
+    }
+
+    function openEditModal(id, product, qty, price, customer) {
+        document.getElementById('editSaleModal').style.display = 'block';
+        document.getElementById('editSaleForm').action = '/sales/' + id + '/edit';
+        document.getElementById('edit_product_name').value = product;
+        document.getElementById('edit_quantity').value = qty;
+        document.getElementById('edit_price').value = price;
+        if(customer === 'None' || customer === 'Walk-in Customer') customer = '';
+        document.getElementById('edit_customer_name').value = customer;
+    }
+
+    function closeEditModal() {
+        document.getElementById('editSaleModal').style.display = 'none';
+    }
+
+    window.onclick = function(event) {
+        if (event.target == document.getElementById('editSaleModal')) closeEditModal();
+    }
+
+    function printReceipt(item, qty, total, date, cashier) {
+        var win = window.open('', '', 'height=500,width=400');
+        win.document.write('<html><head><title>Receipt</title><style>body{font-family: monospace; text-align: center; padding: 20px;} .line{border-bottom: 1px dashed #000; margin: 10px 0;} p{margin: 5px 0;}</style></head><body>');
+        win.document.write('<h2>Tindahan ni Galve</h2><p>Xavier University</p><div class="line"></div>');
+        win.document.write('<p style="text-align:left;">Item: ' + item + '</p>');
+        win.document.write('<p style="text-align:left;">Qty: ' + qty + '</p>');
+        win.document.write('<p style="text-align:left;">TOTAL: ₱' + total + '</p>');
+        win.document.write('<div class="line"></div><p>Date: ' + date + '</p><p>Cashier: ' + cashier + '</p><div class="line"></div><p><i>Thank you!</i></p></body></html>');
+        win.document.close();
+        win.print();
+    }
+</script>
+</body>
+</html>

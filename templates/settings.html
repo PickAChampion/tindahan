@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Settings - Tindahan ni Galve</title>
+    <link rel="stylesheet" href="../static/css/customerManagement.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        .settings-container { display: grid; grid-template-columns: 1fr; gap: 24px; margin-top: 20px; }
+        .settings-section { background: #fff; padding: 30px; border-radius: 10px; box-shadow: 0 4px 15px rgba(0,0,0,0.05); }
+        .settings-header { margin-bottom: 24px; padding-bottom: 16px; border-bottom: 1px solid #e6e9ee; }
+        .settings-header h2 { font-size: 1.5em; margin-bottom: 8px; }
+        .settings-header p { color: #6c757d; margin: 0; }
+        .form-select { width: 100%; padding: 10px 12px; border-radius: 8px; border: 1px solid #e6e9ee; background: #fff; font-size: 1rem; }
+        .table-responsive { width: 100%; overflow-x: auto; margin-top: 20px; }
+        table { width: 100%; border-collapse: collapse; }
+        table th, table td { padding: 12px 15px; text-align: left; border-bottom: 1px solid #eee; }
+        table th { background: #f8f9fa; color: #495057; font-weight: 600; }
+        .badge { padding: 4px 10px; border-radius: 20px; font-size: 0.85em; font-weight: 600; }
+        .badge-admin { background: #ffeeba; color: #856404; }
+        .badge-sales-associate { background: #d4edda; color: #155724; }
+        .badge-inventory-manager { background: #cce5ff; color: #004085; }
+        .badge-viewer { background: #e2e3e5; color: #383d41; }
+        .badge-editor { background: #d1ecf1; color: #0c5460; }
+        .account-info { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 20px; margin-top: 16px; }
+        .info-row { padding: 16px; background: #f7f9fb; border-radius: 8px; }
+        .info-row label { display: block; font-weight: 600; color: #495057; margin-bottom: 6px; }
+        .info-row p { margin: 0; color: #2f3b44; font-size: 1.05em; }
+        .role-section-border { border-left: 5px solid; }
+    </style>
+</head>
+<body>
+    <div class="dashboard-wrapper">
+        {% include '_sidebar.html' %}
+
+        <main class="main-content">
+            <header class="main-header">
+                <div class="header-title">
+                    <h1><i class="fas fa-cogs"></i> Settings</h1>
+                    <p>Manage your account security and preferences.</p>
+                </div>
+            </header>
+
+            {# Flash Messages #}
+            {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+            <div class="flashes">
+                {% for category, msg in messages %}
+                <div class="flash flash-{{ category }}">{{ msg }}</div>
+                {% endfor %}
+            </div>
+            {% endif %}
+            {% endwith %}
+
+            <div class="settings-container">
+                
+                <section class="settings-section card">
+                    <div class="settings-header">
+                        <h2><i class="fas fa-lock"></i> Change Password</h2>
+                        <p>Update your password to keep your account secure.</p>
+                    </div>
+                    <form method="POST" action="{{ url_for('change_password') }}" class="vertical-form">
+                        <div class="form-row">
+                            <label for="current_password"><i class="fas fa-key"></i> Current Password</label>
+                            <input type="password" id="current_password" name="current_password" required placeholder="Enter current password">
+                        </div>
+                        <div class="form-row">
+                            <label for="new_password"><i class="fas fa-unlock-alt"></i> New Password</label>
+                            <input type="password" id="new_password" name="new_password" required placeholder="Min. 6 characters" minlength="6">
+                        </div>
+                        <div class="form-row">
+                            <label for="confirm_password"><i class="fas fa-check-circle"></i> Confirm New Password</label>
+                            <input type="password" id="confirm_password" name="confirm_password" required placeholder="Re-enter new password" minlength="6">
+                        </div>
+                        <div class="form-row form-actions">
+                            <button type="submit" class="btn btn-primary"><i class="fas fa-save"></i> Update Password</button>
+                        </div>
+                    </form>
+                </section>
+
+                {% if session.role == 'Admin' %}
+                <section class="settings-section card role-section-border" style="border-color: #17a2b8;">
+                    <div class="settings-header">
+                        <h2><i class="fas fa-user-shield"></i> Authorized Employee List</h2>
+                        <p>Manage who is allowed to register an account in the system.</p>
+                    </div>
+
+                    <form action="{{ url_for('add_authorized_employee') }}" method="post" class="vertical-form" style="background: #f8f9fa; padding: 15px; border-radius: 8px;">
+                        <div style="display: flex; gap: 15px; flex-wrap: wrap;">
+                            <div style="flex: 2; min-width: 200px;">
+                                <label style="font-weight: bold; font-size: 0.9em;">Employee Email</label>
+                                <input type="email" name="email" placeholder="e.g. new.staff@my.cashier.ph" required style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 5px;">
+                            </div>
+                            <div style="flex: 1; min-width: 150px;">
+                                <label style="font-weight: bold; font-size: 0.9em;">Role</label>
+                                <select name="role" required style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 5px; background: white;">
+                                    <option value="" disabled selected>Select Role</option>
+                                    <option value="Sales Associate">Sales Associate</option>
+                                    <option value="Inventory Manager">Inventory Manager</option>
+                                    <option value="Admin">Admin</option>
+                                </select>
+                            </div>
+                            <div style="display: flex; align-items: flex-end;">
+                                <button type="submit" class="btn btn-primary" style="height: 40px;"><i class="fas fa-plus"></i> Authorize</button>
+                            </div>
+                        </div>
+                    </form>
+
+                    <div class="table-responsive">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Email</th>
+                                    <th>Assigned Role</th>
+                                    <th>Status</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for emp in authorized_employees %}
+                                <tr>
+                                    <td>{{ emp.email }}</td>
+                                    <td><span class="badge badge-{{ emp.role|lower|replace(' ', '-') }}">{{ emp.role }}</span></td>
+                                    <td>
+                                        {% if emp.is_registered %}
+                                            <span style="color: green; font-weight: bold;"><i class="fas fa-check-circle"></i> Active</span>
+                                        {% else %}
+                                            <span style="color: orange; font-weight: bold;"><i class="fas fa-clock"></i> Pending Signup</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        <form action="{{ url_for('remove_authorized_employee', id=emp._id|string) }}" method="post" onsubmit="return confirm('Revoke access for this employee?');" style="display:inline;">
+                                            <button type="submit" class="btn btn-danger btn-sm"><i class="fas fa-trash"></i></button>
+                                        </form>
+                                    </td>
+                                </tr>
+                                {% else %}
+                                <tr>
+                                    <td colspan="4" style="text-align: center; color: #6c757d;">No authorized employees yet.</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+
+                <section class="settings-section card role-section-border" style="border-color: #6f42c1;">
+                    <div class="settings-header">
+                        <h2><i class="fas fa-users-cog"></i> Collaboration Management</h2>
+                        <p>Invite external team members to collaborate on inventory.</p>
+                    </div>
+
+                    <form method="POST" action="{{ url_for('add_collaboration') }}" class="vertical-form">
+                        <div class="form-row">
+                            <label for="collaborator_email"><i class="fas fa-envelope"></i> Collaborator Email</label>
+                            <input type="email" id="collaborator_email" name="collaborator_email" required placeholder="Enter email of team member to invite">
+                        </div>
+                        <div class="form-row">
+                            <label for="collab_role"><i class="fas fa-user-tag"></i> Access Level</label>
+                            <select id="collab_role" name="role" required class="form-select">
+                                <option value="">-- Select Access --</option>
+                                <option value="Viewer">Viewer (Read-only)</option>
+                                <option value="Editor">Editor (Can edit)</option>
+                                <option value="Admin">Admin (Full access)</option>
+                            </select>
+                        </div>
+                        <div class="form-row form-actions">
+                            <button type="submit" class="btn btn-primary"><i class="fas fa-paper-plane"></i> Send Invitation</button>
+                        </div>
+                    </form>
+
+                    <div class="collaborators-list">
+                        <h3>Current Collaborators</h3>
+                        {% if collaborators %}
+                            <div class="table-responsive">
+                                <table>
+                                    <thead>
+                                        <tr>
+                                            <th>Email</th>
+                                            <th>Role</th>
+                                            <th>Status</th>
+                                            <th>Action</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {% for collab in collaborators %}
+                                        <tr>
+                                            <td>{{ collab.email }}</td>
+                                            <td><span class="badge badge-{{ collab.role|lower }}">{{ collab.role }}</span></td>
+                                            <td>
+                                                <span class="badge badge-{{ 'accepted' if collab.status == 'accepted' else 'pending' }}">
+                                                    {{ collab.status | capitalize }}
+                                                </span>
+                                            </td>
+                                            <td>
+                                                <form action="{{ url_for('remove_collaboration', collab_id=collab._id|string) }}" method="POST" style="display:inline">
+                                                    <button type="submit" class="btn btn-danger btn-sm" onclick="return confirm('Remove this collaborator?')"><i class="fas fa-trash"></i></button>
+                                                </form>
+                                            </td>
+                                        </tr>
+                                        {% endfor %}
+                                    </tbody>
+                                </table>
+                            </div>
+                        {% else %}
+                            <p style="margin-top: 10px; color: #6c757d;">No collaborators yet.</p>
+                        {% endif %}
+                    </div>
+                </section>
+                {% endif %}
+
+                <section class="settings-section card">
+                    <div class="settings-header">
+                        <h2><i class="fas fa-info-circle"></i> Account Information</h2>
+                        <p>Your personal account details.</p>
+                    </div>
+                    <div class="account-info">
+                        <div class="info-row">
+                            <label>First Name</label>
+                            <p>{{ current_user_first_name }}</p>
+                        </div>
+                        <div class="info-row">
+                            <label>Last Name</label>
+                            <p>{{ current_user_last_name }}</p>
+                        </div>
+                        <div class="info-row">
+                            <label>Email</label>
+                            <p>{{ current_user_email }}</p>
+                        </div>
+                        <div class="info-row">
+                            <label>Account Created</label>
+                            <p>{{ current_user_created_at }}</p>
+                        </div>
+                        <div class="info-row">
+                            <label>Current Role</label>
+                            <p><span class="badge badge-{{ session.role|lower|replace(' ', '-') }}">{{ session.role }}</span></p>
+                        </div>
+                    </div>
+                </section>
+            </div>
+        </main>
+    </div>
+</body>
+</html>

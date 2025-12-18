@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tindahan ni Galve - Inventory Management System</title>
+    <!-- We are using the leader's stylesheet -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+</head>
+<body>
+    <header>
+        <div class="container">
+            <div class="logo">
+                <a href="#">
+                    <img src="https://res.cloudinary.com/dvblizd3z/image/upload/v1762064779/Tindahan%20ni%20Galve%20Assets/541712772_667711049685405_816266245462860985_n_tkbqcg.png" alt="Tindahan ni Galve logo" class="logo-img">
+                </a>
+                <h1><a href="#">Tindahan ni Galve IMS</a></h1>
+            </div>
+            <nav>
+                <ul>
+                    <li><a href="#features">Features</a></li>
+                    <li><a href="#benefits">Benefits</a></li>
+                    <li><a href="#about-us">About Us</a></li>
+                    <li><a href="{{ url_for('auth') }}" class="btn btn-primary">Login</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <main>
+        <!-- Dito lalabas yung mga messages (success, error, etc.) -->
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                <div class="container">
+                    {% for category, message in messages %}
+                        <!-- We need to add the .alert styles for this to look good -->
+                        <div class="alert alert-{{ category }}">{{ message }}</div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        {% endwith %}
+
+        <section id="hero">
+            <div class="container">
+                <div class="hero-content">
+                    <h2>Empower Your Student Stall with Smart Inventory Management</h2>
+                    <p>Simple, reliable, and affordable digital tools to track stock, manage sales, and boost your business.</p>
+                    <div class="hero-actions">
+                        <a href="{{ url_for('auth') }}" class="btn btn-primary">Get Started Now</a>
+                        <a href="#features" class="btn btn-secondary">Learn More</a>
+                    </div>
+                </div>
+                <div class="hero-image">
+                   <!-- <img src="your-image-url-here.png" alt="Dashboard preview"> -->
+                </div>
+            </div>
+        </section>
+
+        <section id="features" class="alt-background">
+            <div class="container">
+                <h3>Key Features</h3>
+                <div class="feature-grid">
+                    <div class="feature-item">
+                        <i class="fas fa-warehouse feature-icon"></i>
+                        <h4>Real-time Stock Tracking</h4>
+                        <p>Monitor product levels instantly, get low-stock alerts, and avoid running out of popular items.</p>
+                    </div>
+                    <div class="feature-item">
+                        <i class="fas fa-chart-line feature-icon"></i>
+                        <h4>Sales & Reporting</h4>
+                        <p>Record transactions effortlessly, generate daily/weekly sales reports, and track profits.</p>
+                    </div>
+                    <div class="feature-item">
+                        <i class="fas fa-barcode feature-icon"></i>
+                        <h4>Easy Product Management</h4>
+                        <p>Add, update, and categorize products with expiration dates and vendor details.</p>
+                    </div>
+                    <div class="feature-item">
+                        <i class="fas fa-user-shield feature-icon"></i>
+                        <h4>Secure User Access</h4>
+                        <p>Role-based access control ensures data security and proper staff management.</p>
+                    </div>
+                    <div class="feature-item">
+                        <i class="fas fa-mobile-alt feature-icon"></i>
+                        <h4>User-Friendly Interface</h4>
+                        <p>Intuitive design for quick learning and efficient daily operations.</p>
+                    </div>
+                    <div class="feature-item">
+                        <i class="fas fa-cloud-upload-alt feature-icon"></i>
+                        <h4>Scalable & Reliable</h4>
+                        <p>Designed to grow with your business, ensuring 24/7 availability and data integrity.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="benefits">
+            <div class="container">
+                <h3>Benefits for Student Vendors</h3>
+                <div class="benefits-list">
+                    <div class="benefit-item">
+                        <i class="fas fa-lightbulb"></i>
+                        <p><strong>Optimize Inventory:</strong> Reduce waste and always have what customers want.</p>
+                    </div>
+                    <div class="benefit-item">
+                        <i class="fas fa-dollar-sign"></i>
+                        <p><strong>Increase Profitability:</strong> Make informed decisions with accurate sales data.</p>
+                    </div>
+                    <div class="benefit-item">
+                        <i class="fas fa-clock"></i>
+                        <p><strong>Save Time:</strong> Automate manual tasks and focus on serving customers.</p>
+                    </div>
+                    <div class="benefit-item">
+                        <i class="fas fa-handshake"></i>
+                        <p><strong>Enhance Customer Experience:</strong> Faster service and consistent product availability.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="about-us" class="alt-background">
+            <div class="container">
+                <h3>About Tindahan ni Galve Solutions</h3>
+                <p>We are a dedicated team committed to empowering local student entrepreneurs. Our mission is to provide simple, reliable, and affordable digital tools that help you manage your inventory and sales efficiently, allowing your business to thrive.</p>
+                <p>Learn more about our vision to become the leading provider of digital student stall solutions!</p>
+                <a href="#" class="btn btn-primary">Contact Us</a>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <div class="container">
+            <p>&copy; 2025 Tindahan ni Galve Solutions. All rights reserved.</p>
+            <p>Developed by: Joven Rosales, Jeremy Barcos, Raj Flores, Mine Galve, James Gica</p>
+        </div>
+    </footer>
+</body>
+</html>

@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Customer Management - Student Stall IMS</title>
+    <link rel="stylesheet" href="../static/css/customerManagement.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+</head>
+<body>
+    <div class="dashboard-wrapper">
+        {% include '_sidebar.html' %}
+
+        <main class="main-content">
+            {# flash messages #}
+            {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+            <div class="flashes">
+                {% for category,msg in messages %}
+                <div class="flash flash-{{ category }}">{{ msg }}</div>
+                {% endfor %}
+            </div>
+            {% endif %}
+            {% endwith %}
+            <header class="main-header">
+                <div class="header-title">
+                    <h1>Customer Management</h1>
+                    <p>Manage your customer information, purchase history, and interactions.</p>
+                </div>
+                <div class="user-profile">
+                    <span class="username">Hi, {{ session.first_name }} {{ session.last_name }}!</span>
+                    <i class="fas fa-user-circle profile-icon"></i>
+                </div>
+            </header>
+
+            <section class="dashboard-section customer-overview">
+                <div class="section-header">
+                    <h2>Customer Overview</h2>
+                </div>
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <i class="fas fa-users stat-icon"></i>
+                        <h3>Total Customers</h3>
+                        <p class="stat-value">{{ total_customers }}</p>
+                    </div>
+                    <div class="stat-card">
+                        <i class="fas fa-phone-alt stat-icon"></i>
+                        <h3>With Contact</h3>
+                        <p class="stat-value">{{ with_contact }}</p>
+                    </div>
+                    <div class="stat-card">
+                        <i class="fas fa-home stat-icon"></i>
+                        <h3>With Address</h3>
+                        <p class="stat-value">{{ with_address }}</p>
+                    </div>
+                    <div class="stat-card">
+                        <i class="fas fa-star stat-icon"></i>
+                        <h3>New (30 Days)</h3>
+                        <p class="stat-value">{{ new_customers }}</p>
+                    </div>
+                </div>
+            </section>
+
+            <div id="editModal" class="modal" aria-hidden="true" role="dialog" aria-labelledby="editModalTitle">
+                <div class="modal-panel">
+                    <header class="modal-header">
+                        <h3 id="editModalTitle">Edit Customer</h3>
+                        <button type="button" class="modal-close" aria-label="Close">&times;</button>
+                    </header>
+                    <form id="editCustomerForm" method="post" class="vertical-form">
+                        <div class="form-row">
+                            <label for="edit_name">Name</label>
+                            <input id="edit_name" name="name" required>
+                        </div>
+                        <div class="form-row">
+                            <label for="edit_contact">Contact Number</label>
+                            <input id="edit_contact" name="contact_number" 
+                                   placeholder="09123456789" 
+                                   type="tel" 
+                                   maxlength="11" 
+                                   minlength="11" 
+                                   pattern="[0-9]{11}" 
+                                   title="Please enter a valid 11-digit mobile number"
+                                   autocomplete="tel">
+                        </div>
+                        <div class="form-row">
+                            <label for="edit_address">Address</label>
+                            <input id="edit_address" name="address">
+                        </div>
+                        <div class="form-row form-actions">
+                            <button type="submit" class="btn btn-primary"><i class="fas fa-save"></i> Save</button>
+                            <button type="button" class="btn btn-outline modal-cancel">Cancel</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <section class="dashboard-section customer-list">
+                <div class="section-header">
+                    <h2>Customers</h2>
+                    <div class="search-bar">
+                        <input type="text" placeholder="Search customers..." class="search-input">
+                        <i class="fas fa-search search-icon"></i>
+                    </div>
+                </div>
+
+                <div class="split">
+                    <div class="list-column">
+                        <div class="table-responsive">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>Customer ID</th>
+                                        <th>Name</th>
+                                        <th>Loyalty Pts</th> <th>Contact Number</th>
+                                        <th>Address</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for c in customers %}
+                                    <tr>
+                                        <td title="{{ c._id }}">{{ c._id|string | truncate(10, True, '...') }}</td>
+                                        <td><strong>{{ c.name }}</strong></td>
+                                        
+                                        <td style="font-weight: bold; color: {% if (c.loyalty_points or 0) >= 10 %}#28a745{% else %}#6c757d{% endif %};">
+                                            {{ c.loyalty_points or 0 }}
+                                            {% if (c.loyalty_points or 0) >= 10 %} <i class="fas fa-gift" title="Free Item Available!"></i>{% endif %}
+                                        </td>
+
+                                        <td>{{ c.contact_number or '' }}</td>
+                                        <td>{{ c.address or '' }}</td>
+                                        <td class="actions">
+                                            <a href="{{ url_for('view_customer_history', id=c._id|string) }}" class="action-btn" title="View Purchase History" style="background-color: #17a2b8; color: white; display: inline-flex; align-items: center; justify-content: center; text-decoration: none; margin-right: 5px;">
+                                                <i class="fas fa-history"></i>
+                                            </a>
+
+                                            <button class="action-btn edit" type="button" title="Edit"
+                                                data-id="{{ c._id }}"
+                                                data-name="{{ c.name }}"
+                                                data-contact="{{ c.contact_number or '' }}"
+                                                data-address="{{ c.address or '' }}">
+                                                <i class="fas fa-edit"></i>
+                                            </button>
+
+                                            <form action="{{ url_for('delete_customer', id=c._id|string) }}" method="post" style="display:inline" onsubmit="return confirm('Delete this customer?');">
+                                                <button class="action-btn delete" type="submit"><i class="fas fa-trash-alt"></i></button>
+                                            </form>
+                                        </td>
+                                    </tr>
+                                    {% else %}
+                                    <tr><td colspan="6">No customers yet.</td></tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <aside class="form-column card add-customer-card">
+                        <h3 class="card-title"><i class="fas fa-user-plus"></i> Add Customer(Optional)</h3>
+                        <p class="muted">Add Sukis here to track their loyalty points (Buy 10, Get 1 Free!).</p>
+                        <form action="{{ url_for('customer_management') }}" method="post" class="vertical-form" novalidate>
+                            <div class="form-row">
+                                <label for="name">Name</label>
+                                <input id="name" name="name" placeholder="Full name" required autocomplete="name">
+                            </div>
+                            <div class="form-row">
+                                <label for="contact_number">Contact Number</label>
+                                <input id="contact_number" name="contact_number" 
+                                       placeholder="09123456789" 
+                                       type="tel" 
+                                       maxlength="11" 
+                                       minlength="11" 
+                                       pattern="[0-9]{11}" 
+                                       title="Please enter a valid 11-digit mobile number"
+                                       autocomplete="tel">
+                            </div>
+                            <div class="form-row">
+                                <label for="address">Address</label>
+                                <input id="address" name="address" placeholder="Street, City" autocomplete="street-address">
+                            </div>
+                            <div class="form-row form-actions">
+                                <button type="submit" class="btn btn-primary"><i class="fas fa-check"></i> Add</button>
+                                <button type="reset" class="btn btn-outline"><i class="fas fa-eraser"></i> Clear</button>
+                            </div>
+                        </form>
+                    </aside>
+                </div>
+            </section>
+
+            <script>
+                // 1. Modal Logic (Original)
+                (function(){
+                    const modal = document.getElementById('editModal');
+                    const form = document.getElementById('editCustomerForm');
+                    const inputName = document.getElementById('edit_name');
+                    // This matches the ID "edit_contact" we fixed above
+                    const inputContact = document.getElementById('edit_contact'); 
+                    const inputAddress = document.getElementById('edit_address');
+
+                    window.openModalFor = function(button) { 
+                        const id = button.dataset.id;
+                        inputName.value = button.dataset.name || '';
+                        inputContact.value = button.dataset.contact || '';
+                        inputAddress.value = button.dataset.address || '';
+                        form.action = '/customers/' + id + '/edit';
+                        modal.setAttribute('aria-hidden', 'false');
+                        modal.style.display = 'block';
+                        inputName.focus();
+                    }
+
+                    window.closeModal = function() { 
+                        modal.setAttribute('aria-hidden', 'true');
+                        modal.style.display = 'none';
+                    }
+
+                    document.addEventListener('click', function(e){
+                        const btn = e.target.closest('.action-btn.edit');
+                        if (btn) {
+                            e.preventDefault();
+                            openModalFor(btn);
+                        }
+
+                        if (e.target.closest('.modal-close') || e.target.closest('.modal-cancel')) {
+                            closeModal();
+                        }
+                        if (e.target === modal) closeModal();
+                    });
+                    
+                    document.addEventListener('keydown', function(e){ if (e.key === 'Escape') closeModal(); });
+                })();
+
+                // 2. Search Filter Logic
+                const searchInput = document.querySelector('.search-input');
+                if (searchInput) {
+                    searchInput.addEventListener('keyup', function(e) {
+                        const searchText = e.target.value.toLowerCase();
+                        const tableRows = document.querySelectorAll('tbody tr');
+
+                        tableRows.forEach(row => {
+                            const nameCell = row.cells[1]; 
+                            if (nameCell) {
+                                const nameText = nameCell.textContent.toLowerCase();
+                                if (nameText.includes(searchText)) {
+                                    row.style.display = '';
+                                } else {
+                                    row.style.display = 'none';
+                                }
+                            }
+                        });
+                    });
+                }
+            </script>
+        </main>
+    </div>
+</body>
+</html>

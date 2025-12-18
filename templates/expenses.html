@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Expense Management - Tindahan ni Galve</title>
+    <link rel="stylesheet" href="../static/css/inventory.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+</head>
+<body>
+    <div class="dashboard-wrapper">
+        {% include '_sidebar.html' %}
+
+        <main class="main-content">
+            <header class="main-header">
+                <div class="header-title">
+                    <h1>Expense Management</h1>
+                    <p>Track operational costs like supplies, transportation, and utilities.</p>
+                </div>
+            </header>
+
+            {# Show flash messages #}
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                <div class="flashes">
+                    {% for category, msg in messages %}
+                    <div class="flash flash-{{ category }}">{{ msg }}</div>
+                    {% endfor %}
+                </div>
+                {% endif %}
+            {% endwith %}
+
+            <section class="inventory-controls">
+                <div class="split">
+                    <aside class="form-column card add-product-card">
+                        <h3 class="card-title"><i class="fas fa-coins"></i> Record Expense</h3>
+                        <form action="{{ url_for('expenses') }}" method="post" class="vertical-form">
+                            <div class="form-row">
+                                <label for="date">Date</label>
+                                <input type="date" id="date" name="date" required>
+                            </div>
+                            
+                            <div class="form-row">
+                                <label for="category">Category</label>
+                                <select id="category" name="category" required style="width: 100%; padding: 8px; border: 1px solid #e3e3e3; border-radius: 6px;">
+                                    <option value="" disabled selected>-- Select Category --</option>
+                                    <option value="Restocking">Inventory Restock</option>
+                                    <option value="Transportation">Transportation / Fare</option>
+                                    <option value="Packaging">Packaging (Plastics/Ice)</option>
+                                    <option value="Utilities">Utilities (Electricity/Water)</option>
+                                    <option value="Meals">Staff Meals</option>
+                                    <option value="Other">Other</option>
+                                </select>
+                            </div>
+
+                            <div class="form-row">
+                                <label for="description">Description</label>
+                                <input type="text" id="description" name="description" placeholder="e.g. Jeep fare to market" required>
+                            </div>
+
+                            <div class="form-row">
+                                <label for="amount">Amount (₱)</label>
+                                <input type="number" id="amount" name="amount" step="0.01" min="0" required placeholder="0.00">
+                            </div>
+
+                            <div class="form-row form-actions">
+                                <button type="submit" class="btn btn-danger" style="width: 100%"><i class="fas fa-minus-circle"></i> Record Expense</button>
+                            </div>
+                        </form>
+                    </aside>
+
+                    <div class="cards-column">
+                        <h2 id="inventory-add-heading">Recent Expenses</h2>
+                        
+                        <div class="table-responsive card">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>Date</th>
+                                        <th>Category</th>
+                                        <th>Description</th>
+                                        <th>Amount</th>
+                                        <th>Recorded By</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% if expenses %}
+                                        {% for expense in expenses %}
+                                        <tr>
+                                            <td>{{ expense.date }}</td>
+                                            <td><span class="badge low">{{ expense.category }}</span></td>
+                                            <td>{{ expense.description }}</td>
+                                            <td style="color: #dc3545; font-weight: bold;">-₱{{ expense.amount }}</td>
+                                            <td style="font-size: 0.9em; color: #666;">{{ expense.recorded_by }}</td>
+                                        </tr>
+                                        {% endfor %}
+                                    {% else %}
+                                        <tr>
+                                            <td colspan="5" style="text-align: center; padding: 20px;">No expenses recorded yet.</td>
+                                        </tr>
+                                    {% endif %}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+    
+    <script>
+        // Set default date to today
+        document.getElementById('date').valueAsDate = new Date();
+    </script>
+</body>
+</html>

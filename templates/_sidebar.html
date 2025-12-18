@@ -1,0 +1,52 @@
+<aside class="sidebar">
+    <div class="sidebar-header">
+        <img src="https://res.cloudinary.com/dvblizd3z/image/upload/v1762064779/Tindahan%20ni%20Galve%20Assets/541712772_667711049685405_816266245462860985_n_tkbqcg.png" alt="Tindahan ni Galve logo" class="logo-img">
+    </div>
+    <nav class="sidebar-nav">
+        <ul>
+            {% if session.role in ['Admin', 'Sales Associate'] %}
+            <li class="nav-item {% if request.path.startswith(url_for('customer_management')) %}active{% endif %}">
+                <a href="{{ url_for('customer_management') }}"><i class="fas fa-users"></i> Customer Management</a>
+            </li>
+            {% endif %}
+
+            {% if session.role in ['Admin', 'Inventory Manager'] %}
+            <li class="nav-item {% if request.path.startswith(url_for('inventory')) %}active{% endif %}">
+                <a href="{{ url_for('inventory') }}"><i class="fas fa-warehouse"></i> Inventory Management</a>
+            </li>
+            
+            <li class="nav-item {% if request.path.startswith(url_for('supplier_management')) %}active{% endif %}">
+                <a href="{{ url_for('supplier_management') }}"><i class="fas fa-truck"></i> Suppliers</a>
+            </li>
+            {% endif %}
+
+            {% if session.role in ['Admin', 'Sales Associate'] %}
+            <li class="nav-item {% if request.path.startswith(url_for('sales_tracking')) %}active{% endif %}">
+                <a href="{{ url_for('sales_tracking') }}"><i class="fas fa-chart-line"></i> Sales Tracking</a>
+            </li>
+            {% endif %}
+
+            {% if session.role in ['Admin', 'Inventory Manager'] %}
+            <li class="nav-item {% if request.path.startswith(url_for('expenses')) %}active{% endif %}">
+                <a href="{{ url_for('expenses') }}"><i class="fas fa-wallet"></i> Expenses</a>
+            </li>
+            {% endif %}
+
+            {% if session.role in ['Admin', 'Inventory Manager'] %}
+            <li class="nav-item {% if request.path.startswith(url_for('financial_report')) %}active{% endif %}">
+                <a href="{{ url_for('financial_report') }}"><i class="fas fa-coins"></i> Financial Reporting</a>
+            </li>
+            {% endif %}
+
+            <li class="nav-item {% if request.path.startswith(url_for('settings')) %}active{% endif %}">
+                <a href="{{ url_for('settings') }}"><i class="fas fa-cogs"></i> Settings</a>
+            </li>
+        </ul>
+    </nav>
+    <div class="sidebar-footer">
+        <div style="text-align: center; color: #adb5bd; font-size: 0.8em; margin-bottom: 10px;">
+            Role: {{ session.role }}
+        </div>
+        <a href="{{ url_for('logout') }}" class="logout-btn"><i class="fas fa-sign-out-alt"></i> Logout</a>
+    </div>
+</aside>

@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Inventory Management</title>
+    <link rel="stylesheet" href="../static/css/inventory.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+</head>
+<body>
+
+<div class="dashboard-wrapper">
+    {% include '_sidebar.html' %}
+
+    <main class="main-content">
+        <header class="main-header">
+            <div class="header-title">
+                <h1>Inventory Management</h1>
+                <p>Add new products or increase stock.</p>
+            </div>
+        </header>
+
+        {# FLASH MESSAGES #}
+        {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+        <div class="flashes">
+            {% for category, msg in messages %}
+                <div class="flash flash-{{ category }}">{{ msg }}</div>
+            {% endfor %}
+        </div>
+        {% endif %}
+        {% endwith %}
+
+        <!-- PRODUCT DETAILS TABLE -->
+        <section style="margin-bottom: 32px;">
+            <h2>Product Details</h2>
+
+            <div class="card">
+                <table style="width:100%; border-collapse: collapse;">
+                    <thead>
+                        <tr style="border-bottom:2px solid #e3e3e3;">
+                            <th style="padding:10px;">Product</th>
+                            <th style="padding:10px;">Unit Price</th>
+                            <th style="padding:10px;">Quantity</th>
+                            <th style="padding:10px;">Supplier</th>
+                            <th style="padding:10px; text-align:center;">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% if items %}
+                            {% for item in items %}
+                            <tr {% if item.is_low_stock %}style="background:#fff3cd;"{% endif %}>
+                                <td style="padding:10px;">
+                                    {{ item.product_name }}
+                                    {% if item.is_low_stock %}
+                                        <span class="badge low">Low</span>
+                                    {% endif %}
+                                </td>
+                                <td style="padding:10px;">
+                                    ₱{{ (item.unit_price or 0) | round(2) }}
+                                </td>
+                                <td style="padding:10px;">
+                                    {{ item.quantity }}
+                                </td>
+                                <td style="padding:10px;">
+                                    {{ item.supplier_name or 'N/A' }}
+                                </td>
+                                <td style="padding:10px; text-align:center;">
+                                    <button
+                                        type="button"
+                                        class="btn btn-outline edit-product"
+                                        data-id="{{ item._id }}"
+                                        data-product_name="{{ item.product_name }}"
+                                        data-unit_price="{{ item.unit_price or 0 }}"
+                                        data-quantity="{{ item.quantity }}"
+                                        data-supplier_name="{{ item.supplier_name or '' }}"
+                                        title="Edit"
+                                    >
+                                        <i class="fas fa-edit"></i>
+                                    </button>
+
+                                    <form
+                                        action="{{ url_for('delete_inventory', id=item._id|string) }}"
+                                        method="post"
+                                        style="display:inline"
+                                        onsubmit="return confirm('Delete this product?');"
+                                    >
+                                        <button type="submit" class="btn btn-danger">
+                                            <i class="fas fa-trash"></i>
+                                        </button>
+                                    </form>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        {% else %}
+                            <tr>
+                                <td colspan="5" style="padding:14px; text-align:center; color:#777;">
+                                    No products available.
+                                </td>
+                            </tr>
+                        {% endif %}
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- FORMS (BOTTOM - SYMMETRICAL) -->
+        <section class="inventory-controls">
+            <div class="split">
+
+                <!-- ADD NEW PRODUCT -->
+                <aside class="form-column card add-product-card">
+                    <h3 class="card-title">
+                        <i class="fas fa-box-open"></i> Add New Product
+                    </h3>
+                    <p style="font-size: 0.9em; color: #666; margin-bottom: 15px;">
+                        Add a product. Same products from different suppliers are tracked separately.
+                    </p>
+
+                    <form action="{{ url_for('add_inventory') }}" method="post" class="vertical-form">
+                        <input type="hidden" name="action_type" value="new_product">
+                        
+                        <div class="form-row">
+                            <label>Product name</label>
+                            <input type="text" name="product_name" required placeholder="e.g. Instant Noodles">
+                        </div>
+
+                        <div class="form-row two-cols">
+                            <div>
+                                <label>Unit price (₱)</label>
+                                <input type="number" name="unit_price" step="0.01" min="0.01" required placeholder="0.00">
+                            </div>
+                            <div>
+                                <label>Quantity</label>
+                                <input type="number" name="quantity" min="1" required placeholder="1">
+                            </div>
+                        </div>
+
+                        <div class="form-row">
+                            <label>Supplier Name</label>
+                            <select name="supplier_name" required>
+                                <option value="" disabled selected>Select a Supplier...</option>
+                                {% for s in registered_suppliers %}
+                                    <option value="{{ s.supplier_name }}">{{ s.supplier_name }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+
+                        <div class="form-actions">
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-check"></i> Add Product
+                            </button>
+                            <button type="reset" class="btn btn-outline">Clear</button>
+                        </div>
+                    </form>
+                </aside>
+
+                <!-- ADD STOCK (Restock Existing) -->
+                <aside class="form-column card">
+                    <h3 class="card-title">
+                        <i class="fas fa-plus-circle"></i> Add Stock (Restock)
+                    </h3>
+                    <p style="font-size: 0.9em; color: #666; margin-bottom: 15px;">
+                        Increase quantity of an existing product. Price & supplier are auto-filled.
+                    </p>
+
+                    <form action="{{ url_for('add_inventory') }}" method="post" class="vertical-form">
+                        <input type="hidden" name="action_type" value="restock">
+                        <input type="hidden" name="product_id" id="product_id_field">
+                        <input type="hidden" name="product_name" id="product_name_field">
+                        
+                        <div class="form-row">
+                            <label>Select Product</label>
+                            <select id="restock_product" required onchange="showRestockDetails()">
+                                <option value="" disabled selected>Choose a product...</option>
+                                {% for item in items %}
+                                    <option value="{{ item._id }}" 
+                                            data-id="{{ item._id }}"
+                                            data-name="{{ item.product_name }}"
+                                            data-price="{{ item.unit_price or 0 }}" 
+                                            data-supplier="{{ item.supplier_name or 'Unknown' }}"
+                                            data-stock="{{ item.quantity }}">
+                                        {{ item.product_name }} - {{ item.supplier_name or 'No Supplier' }} (Stock: {{ item.quantity }})
+                                    </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+
+                        <div id="restock_info" style="display: none; background: #f8f9fa; padding: 12px; border-radius: 6px; margin-bottom: 15px;">
+                            <div style="display: flex; justify-content: space-between; margin-bottom: 8px;">
+                                <span style="color: #666;">Product:</span>
+                                <strong id="display_product">-</strong>
+                            </div>
+                            <div style="display: flex; justify-content: space-between; margin-bottom: 8px;">
+                                <span style="color: #666;">Supplier:</span>
+                                <strong id="display_supplier">-</strong>
+                            </div>
+                            <div style="display: flex; justify-content: space-between; margin-bottom: 8px;">
+                                <span style="color: #666;">Unit Price:</span>
+                                <strong id="display_price">₱0.00</strong>
+                            </div>
+                            <div style="display: flex; justify-content: space-between;">
+                                <span style="color: #666;">Current Stock:</span>
+                                <strong id="display_stock">0</strong>
+                            </div>
+                        </div>
+
+                        <div class="form-row">
+                            <label>Quantity to Add</label>
+                            <input type="number" name="quantity" id="restock_qty" min="1" required placeholder="e.g. 20" onchange="calculateRestockCost()">
+                        </div>
+
+                        <div id="restock_cost" style="display: none; background: #e7f3ff; padding: 10px; border-radius: 6px; margin-bottom: 15px; text-align: center;">
+                            <span style="color: #0066cc; font-weight: bold;">Estimated Cost: ₱<span id="cost_amount">0.00</span></span>
+                        </div>
+
+                        <div class="form-actions">
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-plus"></i> Add Stock
+                            </button>
+                            <button type="reset" class="btn btn-outline" onclick="hideRestockDetails()">Clear</button>
+                        </div>
+                    </form>
+                </aside>
+
+            </div>
+        </section>
+
+    </main>
+</div>
+
+<script>
+function showRestockDetails() {
+    const select = document.getElementById('restock_product');
+    const option = select.options[select.selectedIndex];
+    
+    if (option.value) {
+        const productId = option.dataset.id;
+        const productName = option.dataset.name;
+        const price = parseFloat(option.dataset.price || 0);
+        const supplier = option.dataset.supplier || 'Unknown';
+        const stock = option.dataset.stock || 0;
+        
+        // Set hidden fields
+        document.getElementById('product_id_field').value = productId;
+        document.getElementById('product_name_field').value = productName;
+        
+        // Display info
+        document.getElementById('display_product').textContent = productName;
+        document.getElementById('display_supplier').textContent = supplier;
+        document.getElementById('display_price').textContent = '₱' + price.toFixed(2);
+        document.getElementById('display_stock').textContent = stock;
+        document.getElementById('restock_info').style.display = 'block';
+        
+        calculateRestockCost();
+    } else {
+        hideRestockDetails();
+    }
+}
+
+function hideRestockDetails() {
+    document.getElementById('restock_info').style.display = 'none';
+    document.getElementById('restock_cost').style.display = 'none';
+    document.getElementById('restock_qty').value = '';
+    document.getElementById('product_id_field').value = '';
+    document.getElementById('product_name_field').value = '';
+}
+
+function calculateRestockCost() {
+    const select = document.getElementById('restock_product');
+    const option = select.options[select.selectedIndex];
+    const qty = parseInt(document.getElementById('restock_qty').value || 0);
+    
+    if (option.value && qty > 0) {
+        const price = parseFloat(option.dataset.price || 0);
+        const cost = price * qty;
+        
+        document.getElementById('cost_amount').textContent = cost.toFixed(2);
+        document.getElementById('restock_cost').style.display = 'block';
+    } else {
+        document.getElementById('restock_cost').style.display = 'none';
+    }
+}
+</script>
+
+</body>
+</html>

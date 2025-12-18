@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Authentication</title>
+    <link rel="stylesheet" href="../static/css/auth.css">
+</head>
+<body>
+    <div class="auth-wrapper">
+        <div class="auth-container">
+            <div class="auth-header">
+                <i class="fas fa-boxes logo-icon"></i>
+                <h2>Tindahan ni Galve</h2>
+            </div>
+            
+            {# Show flash messages #}
+            {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, msg in messages %}
+                    <div class="flash flash-{{ category }}">{{ msg }}</div>
+                {% endfor %}
+            {% endif %}
+            {% endwith %}
+            
+            <div class="auth-form-toggle">
+                <button id="login-toggle" class="active">Login</button>
+                <button id="signup-toggle">Sign Up</button>
+            </div>
+
+            <!-- Login Form -->
+            <form id="login-form" class="auth-form active" method="POST">
+                <input type="hidden" name="action" value="login">
+                <h3>Welcome Back!</h3>
+                <div class="input-group">
+                    <label for="login-username"><i class="fas fa-envelope"></i> Email</label>
+                    <input type="email" id="login-username" name="username" placeholder="Enter your email" required>
+                </div>
+                <div class="input-group">
+                    <label for="login-password"><i class="fas fa-lock"></i> Password</label>
+                    <input type="password" id="login-password" name="password" placeholder="Enter your password" required>
+                </div>
+                <div class="form-options">
+                    <label>
+                        <input type="checkbox" name="remember-me"> Remember Me
+                    </label>
+                    <a href="{{ url_for('forgot_password') }}" class="forgot-password">Forgot Password?</a>
+                </div>
+                <button type="submit" class="auth-btn">Login</button>
+            </form>
+
+            <!-- Sign Up Form -->
+            <form id="signup-form" class="auth-form" method="POST">
+                <input type="hidden" name="action" value="signup">
+                <h3>Join Us Today!</h3>
+                <div class="input-group">
+                    <label for="signup-firstname"><i class="fas fa-user"></i> First Name</label>
+                    <input type="text" id="signup-firstname" name="first_name" placeholder="Enter your first name" required>
+                </div>
+                <div class="input-group">
+                    <label for="signup-lastname"><i class="fas fa-user"></i> Last Name</label>
+                    <input type="text" id="signup-lastname" name="last_name" placeholder="Enter your last name" required>
+                </div>
+                <div class="input-group">
+                    <label for="signup-email"><i class="fas fa-envelope"></i> Email</label>
+                    <input type="email" id="signup-email" name="email" placeholder="Enter your email">
+                </div>
+                <div class="input-group">
+                    <label for="signup-password"><i class="fas fa-lock"></i> Password</label>
+                    <input type="password" id="signup-password" name="password" placeholder="Create a password" required>
+                </div>
+                <div class="input-group">
+                    <label for="signup-confirm-password"><i class="fas fa-check-circle"></i> Confirm Password</label>
+                    <input type="password" id="signup-confirm-password" name="confirm_password" placeholder="Confirm your password" required>
+                </div>
+                <button type="submit" class="auth-btn">Sign Up</button>
+            </form>
+
+            <div class="auth-footer">
+                <p>&copy; 2025 Tindahan ni Galve. All rights reserved.</p>
+            <p>Developed by: Joven Rosales, Jeremy Barcos, Raj Flores, Mine Galve, James Gica</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.getElementById('login-toggle').addEventListener('click', function() {
+            document.getElementById('login-form').classList.add('active');
+            document.getElementById('signup-form').classList.remove('active');
+            this.classList.add('active');
+            document.getElementById('signup-toggle').classList.remove('active');
+        });
+
+        document.getElementById('signup-toggle').addEventListener('click', function() {
+            document.getElementById('signup-form').classList.add('active');
+            document.getElementById('login-form').classList.remove('active');
+            this.classList.add('active');
+            document.getElementById('login-toggle').classList.remove('active');
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Purchase History - Student Stall IMS</title>
+    
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/customerManagement.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/inventory.css') }}">
+    
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+</head>
+<body>
+    <div class="dashboard-wrapper">
+        {% include '_sidebar.html' %}
+
+        <main class="main-content">
+            <header class="main-header">
+                <div class="header-title">
+                    <a href="{{ url_for('customer_management') }}" style="text-decoration: none; color: #6c757d; font-size: 0.9em; display: flex; align-items: center; margin-bottom: 5px;">
+                        <i class="fas fa-arrow-left" style="margin-right: 5px;"></i> Back to Customers
+                    </a>
+                    <h1>{{ customer.name }}'s Purchase History</h1>
+                    <p style="color: #6c757d; font-size: 0.9em;">
+                        <i class="fas fa-phone-alt"></i> {{ customer.contact_number or 'N/A' }} | 
+                        <i class="fas fa-map-marker-alt"></i> {{ customer.address or 'N/A' }}
+                    </p>
+                </div>
+                <div class="user-profile">
+                    <div style="background: white; padding: 10px 20px; border-radius: 8px; font-weight: bold; color: {% if (customer.loyalty_points or 0) >= 10 %}#28a745{% else %}#007bff{% endif %}; box-shadow: 0 2px 5px rgba(0,0,0,0.1); display: flex; align-items: center; gap: 10px;">
+                        <i class="fas fa-star"></i>
+                        <span>{{ customer.loyalty_points or 0 }} Points</span>
+                    </div>
+                </div>
+            </header>
+
+            <section class="dashboard-section" style="background: white; padding: 20px; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.05); margin-top: 20px;">
+                <div class="table-responsive">
+                    <table style="width: 100%; border-collapse: collapse;">
+                        <thead>
+                            <tr style="background-color: #f8f9fa; text-align: left;">
+                                <th style="padding: 12px; border-bottom: 2px solid #dee2e6;">Date & Time</th>
+                                <th style="padding: 12px; border-bottom: 2px solid #dee2e6;">Product Name</th>
+                                <th style="padding: 12px; border-bottom: 2px solid #dee2e6;">Quantity</th>
+                                <th style="padding: 12px; border-bottom: 2px solid #dee2e6;">Price</th>
+                                <th style="padding: 12px; border-bottom: 2px solid #dee2e6;">Total</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% if sales %}
+                                {% for sale in sales %}
+                                <tr style="border-bottom: 1px solid #dee2e6;">
+                                    <td style="padding: 12px;">{{ sale.date }}</td>
+                                    <td style="padding: 12px;"><strong>{{ sale.product_name }}</strong></td>
+                                    <td style="padding: 12px;">{{ sale.quantity }}</td>
+                                    <td style="padding: 12px;">₱{{ sale.price }}</td>
+                                    <td style="padding: 12px; color: #28a745; font-weight: bold;">₱{{ sale.total }}</td>
+                                </tr>
+                                {% endfor %}
+                            {% else %}
+                                <tr>
+                                    <td colspan="5" style="text-align: center; padding: 40px; color: #6c757d;">
+                                        <i class="fas fa-shopping-basket" style="font-size: 3em; margin-bottom: 15px; display: block; color: #dee2e6;"></i>
+                                        <p>No purchases recorded for this customer yet.</p>
+                                    </td>
+                                </tr>
+                            {% endif %}
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+        </main>
+    </div>
+</body>
+</html>

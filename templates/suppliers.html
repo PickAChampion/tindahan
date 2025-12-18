@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Supplier Management - Tindahan ni Galve</title>
+    <link rel="stylesheet" href="../static/css/customerManagement.css">
+    <link rel="stylesheet" href="../static/css/inventory.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+</head>
+<body>
+    <div class="dashboard-wrapper">
+        {% include '_sidebar.html' %}
+
+        <main class="main-content">
+            <header class="main-header">
+                <div class="header-title">
+                    <h1>Supplier Management</h1>
+                    <p>Maintain records of your product sources and contact details.</p>
+                </div>
+            </header>
+
+            {# Flash Messages #}
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                <div class="flashes">
+                    {% for category, msg in messages %}
+                    <div class="flash flash-{{ category }}">{{ msg }}</div>
+                    {% endfor %}
+                </div>
+                {% endif %}
+            {% endwith %}
+
+            <section class="inventory-controls">
+                <div class="split">
+                    <div class="list-column">
+                        <div class="card">
+                            <h2 style="margin-bottom: 15px;">Supplier List</h2>
+                            <div class="table-responsive">
+                                <table>
+                                    <thead>
+                                        <tr>
+                                            <th>Supplier Name</th>
+                                            <th>Contact Number</th>
+                                            <th>Address</th>
+                                            <th>Actions</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {% if suppliers %}
+                                            {% for s in suppliers %}
+                                            <tr>
+                                                <td><strong>{{ s.supplier_name }}</strong></td>
+                                                <td>{{ s.contact_number }}</td>
+                                                <td>{{ s.address }}</td>
+                                                <td class="actions">
+                                                    <button class="btn btn-outline btn-sm edit-btn" 
+                                                        data-id="{{ s._id }}" 
+                                                        data-name="{{ s.supplier_name }}" 
+                                                        data-contact="{{ s.contact_number }}" 
+                                                        data-address="{{ s.address }}">
+                                                        <i class="fas fa-edit"></i>
+                                                    </button>
+                                                    <form action="{{ url_for('delete_supplier', id=s._id|string) }}" method="post" style="display:inline" onsubmit="return confirm('Delete this supplier?');">
+                                                        <button class="btn btn-danger btn-sm" type="submit"><i class="fas fa-trash"></i></button>
+                                                    </form>
+                                                </td>
+                                            </tr>
+                                            {% endfor %}
+                                        {% else %}
+                                            <tr><td colspan="4" style="text-align:center;">No suppliers recorded yet.</td></tr>
+                                        {% endif %}
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+
+                    <aside class="form-column card add-product-card">
+                        <h3 class="card-title"><i class="fas fa-truck"></i> Add Supplier</h3>
+                        <form action="{{ url_for('supplier_management') }}" method="post" class="vertical-form">
+                            <div class="form-row">
+                                <label>Supplier Name</label>
+                                <input type="text" name="supplier_name" required placeholder="e.g. Nestle Phils.">
+                            </div>
+                            <div class="form-row">
+                                <label>Contact Number</label>
+                                <input type="tel" name="contact_number" 
+                                       placeholder="09123456789" 
+                                       maxlength="11" 
+                                       pattern="[0-9]{11}" 
+                                       title="Please enter exactly 11 digits"
+                                       autocomplete="tel">
+                            </div>
+                            <div class="form-row">
+                                <label>Address</label>
+                                <input type="text" name="address" placeholder="City/Location">
+                            </div>
+                            <div class="form-row form-actions">
+                                <button type="submit" class="btn btn-primary" style="width:100%"><i class="fas fa-plus"></i> Save Record</button>
+                            </div>
+                        </form>
+                    </aside>
+                </div>
+            </section>
+
+            <div id="editSupplierModal" class="modal">
+                <div class="modal-panel">
+                    <header class="modal-header">
+                        <h3>Edit Supplier</h3>
+                        <button type="button" class="modal-close">&times;</button>
+                    </header>
+                    <form id="editSupplierForm" method="post" class="vertical-form">
+                        <div class="form-row">
+                            <label>Supplier Name</label>
+                            <input type="text" id="edit_name" name="supplier_name" required>
+                        </div>
+                        <div class="form-row">
+                            <label>Contact Number</label>
+                            <input type="tel" id="edit_contact" name="contact_number"
+                                   maxlength="11" 
+                                   pattern="[0-9]{11}" 
+                                   title="Please enter exactly 11 digits"
+                                   autocomplete="tel">
+                        </div>
+                        <div class="form-row">
+                            <label>Address</label>
+                            <input type="text" id="edit_address" name="address">
+                        </div>
+                        <div class="form-row form-actions">
+                            <button type="submit" class="btn btn-primary">Update</button>
+                            <button type="button" class="btn btn-outline modal-close-btn">Cancel</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <script>
+                // Modal Logic
+                const modal = document.getElementById('editSupplierModal');
+                const form = document.getElementById('editSupplierForm');
+                const nameInput = document.getElementById('edit_name');
+                const contactInput = document.getElementById('edit_contact');
+                const addrInput = document.getElementById('edit_address');
+
+                document.querySelectorAll('.edit-btn').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        const id = btn.dataset.id;
+                        nameInput.value = btn.dataset.name;
+                        contactInput.value = btn.dataset.contact;
+                        addrInput.value = btn.dataset.address;
+                        form.action = `/suppliers/${id}/edit`;
+                        modal.style.display = 'flex';
+                    });
+                });
+
+                document.querySelectorAll('.modal-close, .modal-close-btn').forEach(el => {
+                    el.addEventListener('click', () => modal.style.display = 'none');
+                });
+            </script>
+        </main>
+    </div>
+</body>
+</html>

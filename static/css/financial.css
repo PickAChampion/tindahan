@@ -1,0 +1,135 @@
+.filters-section .filters-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 20px;
+    align-items: flex-end;
+}
+
+.filter-item {
+    display: flex;
+    flex-direction: column;
+    min-width: 200px;
+}
+
+.filter-item label {
+    font-weight: 600;
+    margin-bottom: 6px;
+    color: #495057;
+    font-size: 0.95em;
+}
+
+.filter-item label i {
+    margin-right: 6px;
+    color: #0067ed;
+}
+
+.filter-item input[type="date"] {
+    padding: 10px 12px;
+    border-radius: 5px;
+    border: 1px solid #ced4da;
+    font-size: 0.95em;
+    outline: none;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.filter-item input[type="date"]:focus {
+    border-color: #0067ed;
+    box-shadow: 0 0 0 2px rgba(0, 103, 237, 0.2);
+}
+
+.filter-actions {
+    align-self: flex-end;
+}
+
+.financial-summary .stat-card {
+    position: relative;
+    overflow: hidden;
+}
+
+.financial-summary .stat-card::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    opacity: 0.06;
+    background: linear-gradient(135deg, #008cff, #6a82fb);
+    pointer-events: none;
+}
+
+.financial-summary .stat-card .stat-label {
+    font-size: 0.95em;
+    color: #6c757d;
+    margin-bottom: 5px;
+}
+
+.financial-summary .stat-card .stat-value {
+    font-size: 2em;
+}
+
+.financial-summary .stat-card .stat-subtext {
+    font-size: 0.85em;
+    color: #868e96;
+    margin-top: 6px;
+}
+
+.placeholder-card {
+    background: #f1f3f5;
+    text-align: center;
+}
+
+.placeholder-card p {
+    margin: 0;
+    font-size: 0.95em;
+    color: #6c757d;
+}
+
+.financial-table table thead th:nth-child(1) {
+    min-width: 120px;
+}
+
+.financial-table table thead th:nth-child(2),
+.financial-table table thead th:nth-child(3),
+.financial-table table thead th:nth-child(4),
+.financial-table table thead th:nth-child(5) {
+    text-align: right;
+}
+
+.financial-table table tbody td:nth-child(2),
+.financial-table table tbody td:nth-child(3),
+.financial-table table tbody td:nth-child(4),
+.financial-table table tbody td:nth-child(5) {
+    text-align: right;
+}
+
+.financial-table .positive {
+    color: #28a745;
+    font-weight: 600;
+}
+
+.financial-table .negative {
+    color: #dc3545;
+    font-weight: 600;
+}
+
+.filters-hint {
+    font-size: 0.85em;
+    color: #6c757d;
+}
+
+@media (max-width: 768px) {
+    .filters-section .filters-grid {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .filter-item {
+        width: 100%;
+    }
+
+    .filter-actions {
+        align-self: stretch;
+    }
+
+    .filter-actions .btn {
+        width: 100%;
+    }
+}

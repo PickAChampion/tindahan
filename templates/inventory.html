@@ -6,6 +6,105 @@
     <title>Inventory Management</title>
     <link rel="stylesheet" href="../static/css/inventory.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        /* Modal Styles */
+        .modal {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(4,8,14,0.45);
+            z-index: 1200;
+            align-items: center;
+            justify-content: center;
+            padding: 24px;
+        }
+        
+        .modal-panel {
+            background: #fff;
+            width: 100%;
+            max-width: 520px;
+            border-radius: 10px;
+            box-shadow: 0 20px 50px rgba(8,20,40,0.2);
+            padding: 18px;
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%,-50%);
+        }
+        
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 18px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid #e6e9ee;
+        }
+        
+        .modal-header h3 {
+            margin: 0;
+            font-size: 1.4em;
+            color: #212529;
+        }
+        
+        .modal-close {
+            background: transparent;
+            border: none;
+            font-size: 1.8rem;
+            line-height: 1;
+            cursor: pointer;
+            color: #666;
+            padding: 0;
+            width: 30px;
+            height: 30px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 4px;
+            transition: all 0.2s;
+        }
+        
+        .modal-close:hover {
+            background: #f0f0f0;
+            color: #333;
+        }
+        
+        .modal .form-row {
+            margin-bottom: 15px;
+        }
+        
+        .modal label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 6px;
+            color: #495057;
+            font-size: 0.95em;
+        }
+        
+        .modal input,
+        .modal select {
+            width: 100%;
+            padding: 10px 12px;
+            border-radius: 8px;
+            border: 1px solid #e6e9ee;
+            font-size: 1rem;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+        
+        .modal input:focus,
+        .modal select:focus {
+            border-color: #0099ff;
+            box-shadow: 0 0 0 3px rgba(0, 153, 255, 0.1);
+        }
+        
+        .modal .form-actions {
+            display: flex;
+            gap: 10px;
+            justify-content: flex-end;
+            margin-top: 20px;
+        }
+    </style>
 </head>
 <body>
 
@@ -68,7 +167,7 @@
                                 <td style="padding:10px; text-align:center;">
                                     <button
                                         type="button"
-                                        class="btn btn-outline edit-product"
+                                        class="btn btn-outline edit-product-btn"
                                         data-id="{{ item._id }}"
                                         data-product_name="{{ item.product_name }}"
                                         data-unit_price="{{ item.unit_price or 0 }}"
@@ -229,7 +328,53 @@
     </main>
 </div>
 
+<!-- EDIT PRODUCT MODAL -->
+<div id="editProductModal" class="modal" aria-hidden="true" role="dialog">
+    <div class="modal-panel">
+        <header class="modal-header">
+            <h3>Edit Product</h3>
+            <button type="button" class="modal-close" aria-label="Close">&times;</button>
+        </header>
+        <form id="editProductForm" method="post" class="vertical-form">
+            <div class="form-row">
+                <label for="edit_product_name">Product Name</label>
+                <input type="text" id="edit_product_name" name="product_name" required>
+            </div>
+            
+            <div class="form-row">
+                <label for="edit_unit_price">Unit Price (₱)</label>
+                <input type="number" id="edit_unit_price" name="unit_price" step="0.01" min="0.01" required>
+            </div>
+            
+            <div class="form-row">
+                <label for="edit_quantity">Quantity</label>
+                <input type="number" id="edit_quantity" name="quantity" min="0" required>
+            </div>
+            
+            <div class="form-row">
+                <label for="edit_supplier_name">Supplier Name</label>
+                <select id="edit_supplier_name" name="supplier_name" required>
+                    <option value="">Select a Supplier...</option>
+                    {% for s in registered_suppliers %}
+                        <option value="{{ s.supplier_name }}">{{ s.supplier_name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            
+            <div class="form-actions">
+                <button type="submit" class="btn btn-primary">
+                    <i class="fas fa-save"></i> Save Changes
+                </button>
+                <button type="button" class="btn btn-outline modal-cancel-btn">
+                    Cancel
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
 <script>
+// Restock Functions
 function showRestockDetails() {
     const select = document.getElementById('restock_product');
     const option = select.options[select.selectedIndex];
@@ -241,11 +386,9 @@ function showRestockDetails() {
         const supplier = option.dataset.supplier || 'Unknown';
         const stock = option.dataset.stock || 0;
         
-        // Set hidden fields
         document.getElementById('product_id_field').value = productId;
         document.getElementById('product_name_field').value = productName;
         
-        // Display info
         document.getElementById('display_product').textContent = productName;
         document.getElementById('display_supplier').textContent = supplier;
         document.getElementById('display_price').textContent = '₱' + price.toFixed(2);
@@ -281,6 +424,64 @@ function calculateRestockCost() {
         document.getElementById('restock_cost').style.display = 'none';
     }
 }
+
+// Edit Product Modal Functions
+const editModal = document.getElementById('editProductModal');
+const editForm = document.getElementById('editProductForm');
+const editProductName = document.getElementById('edit_product_name');
+const editUnitPrice = document.getElementById('edit_unit_price');
+const editQuantity = document.getElementById('edit_quantity');
+const editSupplierName = document.getElementById('edit_supplier_name');
+
+// Open modal when edit button is clicked
+document.addEventListener('click', function(e) {
+    const editBtn = e.target.closest('.edit-product-btn');
+    if (editBtn) {
+        e.preventDefault();
+        
+        const productId = editBtn.dataset.id;
+        const productName = editBtn.dataset.product_name;
+        const unitPrice = editBtn.dataset.unit_price;
+        const quantity = editBtn.dataset.quantity;
+        const supplierName = editBtn.dataset.supplier_name;
+        
+        // Set form action
+        editForm.action = `/inventory/${productId}/edit`;
+        
+        // Populate form fields
+        editProductName.value = productName;
+        editUnitPrice.value = unitPrice;
+        editQuantity.value = quantity;
+        editSupplierName.value = supplierName;
+        
+        // Show modal
+        editModal.setAttribute('aria-hidden', 'false');
+        editModal.style.display = 'flex';
+        editProductName.focus();
+    }
+    
+    // Close modal
+    if (e.target.closest('.modal-close') || e.target.closest('.modal-cancel-btn')) {
+        closeEditModal();
+    }
+    
+    // Close modal when clicking outside
+    if (e.target === editModal) {
+        closeEditModal();
+    }
+});
+
+function closeEditModal() {
+    editModal.setAttribute('aria-hidden', 'true');
+    editModal.style.display = 'none';
+}
+
+// Close modal on Escape key
+document.addEventListener('keydown', function(e) {
+    if (e.key === 'Escape' && editModal.style.display === 'flex') {
+        closeEditModal();
+    }
+});
 </script>
 
 </body>

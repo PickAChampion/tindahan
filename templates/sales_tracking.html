@@ -11,14 +11,303 @@
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 
     <style>
-        .modal { display: none; position: fixed; z-index: 1000; left: 0; top: 0; width: 100%; height: 100%; overflow: auto; background-color: rgba(0,0,0,0.4); }
-        .modal-content { background-color: #fefefe; margin: 10% auto; padding: 20px; border: 1px solid #888; width: 400px; border-radius: 8px; box-shadow: 0 4px 8px rgba(0,0,0,0.2); }
-        .close { color: #aaa; float: right; font-size: 28px; font-weight: bold; cursor: pointer; }
-        .close:hover { color: black; }
-        .badge-edit { background-color: #ffc107; color: #000; font-size: 0.75em; padding: 2px 5px; border-radius: 4px; }
-        .user-id { font-size: 0.85em; color: #666; display: block; }
-        .stock-info { font-size: 0.85em; color: #666; margin-top: 4px; display: block; }
+        /* Priority Layout - Sales Form First */
+        .priority-layout {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 25px;
+            margin-bottom: 30px;
+        }
+
+        /* LARGE PROMINENT SALES FORM */
+        .record-sale-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 35px;
+            border-radius: 15px;
+            box-shadow: 0 10px 40px rgba(102, 126, 234, 0.3);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .record-sale-card::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -20%;
+            width: 400px;
+            height: 400px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 50%;
+            pointer-events: none;
+        }
+
+        .record-sale-card h2 {
+            color: white;
+            margin: 0 0 25px 0;
+            font-size: 2em;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .record-sale-card h2 i {
+            font-size: 1.2em;
+            background: rgba(255, 255, 255, 0.2);
+            padding: 12px;
+            border-radius: 10px;
+        }
+
+        .sale-form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .form-field {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .form-field label {
+            color: white;
+            font-weight: 600;
+            font-size: 1.05em;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .form-field input,
+        .form-field select {
+            padding: 14px 16px;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-radius: 10px;
+            font-size: 1.1em;
+            background: rgba(255, 255, 255, 0.95);
+            transition: all 0.3s ease;
+        }
+
+        .form-field input:focus,
+        .form-field select:focus {
+            outline: none;
+            border-color: white;
+            background: white;
+            box-shadow: 0 0 0 4px rgba(255, 255, 255, 0.2);
+        }
+
+        .form-field input[readonly] {
+            background: rgba(255, 255, 255, 0.7);
+            cursor: not-allowed;
+        }
+
+        .stock-indicator {
+            font-size: 0.9em;
+            color: rgba(255, 255, 255, 0.9);
+            padding: 6px 12px;
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 6px;
+            display: inline-block;
+            margin-top: 4px;
+        }
+
+        .stock-indicator.low {
+            background: rgba(255, 59, 48, 0.3);
+            color: #fff;
+            font-weight: bold;
+        }
+
+        .submit-section {
+            grid-column: 1 / -1;
+            display: flex;
+            gap: 15px;
+            margin-top: 10px;
+        }
+
+        .btn-record-sale {
+            flex: 1;
+            padding: 18px 30px;
+            background: white;
+            color: #667eea;
+            border: none;
+            border-radius: 10px;
+            font-size: 1.3em;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        .btn-record-sale:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.3);
+            background: #f8f9fa;
+        }
+
+        .btn-record-sale:active {
+            transform: translateY(-1px);
+        }
+
+        .btn-clear {
+            padding: 18px 30px;
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            border: 2px solid white;
+            border-radius: 10px;
+            font-size: 1.1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .btn-clear:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+
+        /* Quick Stats Below Form */
+        .quick-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+        }
+
+        .stat-box {
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            text-align: center;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+            transition: all 0.3s ease;
+        }
+
+        .stat-box:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+        }
+
+        .stat-box h4 {
+            margin: 0 0 10px 0;
+            color: #666;
+            font-size: 0.95em;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .stat-box .value {
+            font-size: 2em;
+            font-weight: bold;
+            color: #333;
+            margin: 0;
+        }
+
+        .stat-box .subtitle {
+            font-size: 0.85em;
+            color: #999;
+            margin-top: 5px;
+        }
+
+        /* Collapsible Analytics Section */
+        .analytics-toggle {
+            background: white;
+            padding: 18px 25px;
+            border-radius: 12px;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+            margin-bottom: 20px;
+            transition: all 0.3s ease;
+        }
+
+        .analytics-toggle:hover {
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+            background: #f8f9fa;
+        }
+
+        .analytics-toggle h3 {
+            margin: 0;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 1.3em;
+        }
+
+        .analytics-toggle .toggle-icon {
+            font-size: 1.5em;
+            color: #667eea;
+            transition: transform 0.3s ease;
+        }
+
+        .analytics-toggle.active .toggle-icon {
+            transform: rotate(180deg);
+        }
+
+        .analytics-content {
+            display: none;
+            animation: slideDown 0.3s ease;
+        }
+
+        .analytics-content.active {
+            display: block;
+        }
+
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Modal Styles */
+        .modal { 
+            display: none; 
+            position: fixed; 
+            z-index: 1000; 
+            left: 0; 
+            top: 0; 
+            width: 100%; 
+            height: 100%; 
+            overflow: auto; 
+            background-color: rgba(0,0,0,0.4); 
+        }
         
+        .modal-content { 
+            background-color: #fefefe; 
+            margin: 10% auto; 
+            padding: 20px; 
+            border: 1px solid #888; 
+            width: 400px; 
+            border-radius: 8px; 
+            box-shadow: 0 4px 8px rgba(0,0,0,0.2); 
+        }
+        
+        .close { 
+            color: #aaa; 
+            float: right; 
+            font-size: 28px; 
+            font-weight: bold; 
+            cursor: pointer; 
+        }
+        
+        .close:hover { 
+            color: black; 
+        }
+
         /* Date Filter Styles */
         .date-filters {
             background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
@@ -97,104 +386,28 @@
             background: #218838;
             transform: translateY(-2px);
         }
-        
-        /* Sales Summary Cards */
-        .sales-summary {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-            gap: 15px;
-            margin-bottom: 20px;
-        }
-        
-        .summary-card {
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            padding: 20px;
-            border-radius: 10px;
-            color: white;
-            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
-        }
-        
-        .summary-card.green {
-            background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
-        }
-        
-        .summary-card.orange {
-            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
-        }
-        
-        .summary-card.blue {
-            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
-        }
-        
-        .summary-card h4 {
-            margin: 0 0 10px 0;
-            font-size: 0.9em;
-            opacity: 0.9;
-            display: flex;
-            align-items: center;
-            gap: 8px;
-        }
-        
-        .summary-card .value {
-            font-size: 2em;
-            font-weight: bold;
-            margin: 0;
-        }
-        
-        .summary-card .subtitle {
-            font-size: 0.85em;
-            opacity: 0.8;
-            margin-top: 5px;
-        }
-        
-        /* Period Badge */
-        .period-badge {
-            background: rgba(255,255,255,0.2);
-            padding: 4px 12px;
-            border-radius: 15px;
-            font-size: 0.85em;
-            display: inline-block;
-            margin-bottom: 10px;
-        }
-        
-        /* No Data Message */
-        .no-data-message {
-            text-align: center;
-            padding: 40px;
-            background: #f8f9fa;
-            border-radius: 10px;
-            margin: 20px 0;
-        }
-        
-        .no-data-message i {
-            font-size: 3em;
-            color: #dee2e6;
-            margin-bottom: 15px;
-            display: block;
-        }
-        
-        .no-data-message p {
-            color: #6c757d;
-            margin: 0;
-        }
-        
+
+        /* Responsive */
         @media (max-width: 768px) {
-            .filter-buttons {
+            .sale-form-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .submit-section {
                 flex-direction: column;
             }
-            
-            .filter-btn {
-                width: 100%;
+
+            .record-sale-card {
+                padding: 25px 20px;
             }
-            
-            .custom-range {
-                flex-direction: column;
-                width: 100%;
+
+            .record-sale-card h2 {
+                font-size: 1.5em;
             }
-            
-            .custom-range input[type="date"],
-            .custom-range button {
-                width: 100%;
+
+            .btn-record-sale {
+                font-size: 1.1em;
+                padding: 16px 24px;
             }
         }
     </style>
@@ -206,7 +419,7 @@
         <header class="main-header">
             <div class="header-title">
                 <h1>Sales Tracking</h1>
-                <p>Record sales and analyze product performance.</p>
+                <p>Record sales quickly and track your daily performance</p>
             </div>
         </header>
 
@@ -220,197 +433,24 @@
         {% endif %}
         {% endwith %}
 
-        <!-- DATE FILTERS -->
-        <div class="date-filters">
-            <h3><i class="fas fa-calendar-alt"></i> Filter Sales Period</h3>
-            
-            <div class="filter-buttons">
-                <button class="filter-btn active" onclick="filterByPeriod('today')">
-                    <i class="fas fa-calendar-day"></i> Today
-                </button>
-                <button class="filter-btn" onclick="filterByPeriod('yesterday')">
-                    <i class="fas fa-history"></i> Yesterday
-                </button>
-                <button class="filter-btn" onclick="filterByPeriod('week')">
-                    <i class="fas fa-calendar-week"></i> This Week
-                </button>
-                <button class="filter-btn" onclick="filterByPeriod('month')">
-                    <i class="fas fa-calendar"></i> This Month
-                </button>
-                <button class="filter-btn" onclick="filterByPeriod('all')">
-                    <i class="fas fa-infinity"></i> All Time
-                </button>
-            </div>
-            
-            <div class="custom-range">
-                <input type="date" id="start-date" placeholder="Start Date">
-                <input type="date" id="end-date" placeholder="End Date">
-                <button onclick="filterByCustomRange()">
-                    <i class="fas fa-filter"></i> Apply Custom Range
-                </button>
-            </div>
-        </div>
-
-        <!-- SALES SUMMARY -->
-        <div class="sales-summary">
-            <div class="summary-card">
-                <h4><i class="fas fa-peso-sign"></i> Total Sales</h4>
-                <p class="value" id="total-sales">₱0.00</p>
-                <p class="subtitle" id="period-display">Today</p>
-            </div>
-            
-            <div class="summary-card green">
-                <h4><i class="fas fa-receipt"></i> Transactions</h4>
-                <p class="value" id="transaction-count">0</p>
-                <p class="subtitle">Sales recorded</p>
-            </div>
-            
-            <div class="summary-card orange">
-                <h4><i class="fas fa-chart-line"></i> Average Sale</h4>
-                <p class="value" id="average-sale">₱0.00</p>
-                <p class="subtitle">Per transaction</p>
-            </div>
-            
-            <div class="summary-card blue">
-                <h4><i class="fas fa-box"></i> Items Sold</h4>
-                <p class="value" id="items-sold">0</p>
-                <p class="subtitle">Total quantity</p>
-            </div>
-        </div>
-
-        <section class="analysis-section">
-            <h2 class="section-title"><i class="fas fa-chart-pie"></i> Product Mix Analysis</h2>
-            <div class="analysis-grid">
-                <div class="chart-card card">
-                    <h3>Performance Matrix (Amount vs. Quantity)</h3>
-                    <div class="chart-container">
-                        <canvas id="mixChart"></canvas>
-                    </div>
-                </div>
-
-                <div class="mix-list-card card">
-                    <div class="mix-header">
-                        <h3>Product Categories</h3>
-                        <select id="mixSorter" onchange="filterMixTable()" class="mix-select">
-                            <option value="all">Show All Categories</option>
-                            <option value="cat-top-top">Top Amount - Top Quantity</option>
-                            <option value="cat-top-less">Top Amount - Less Quantity</option>
-                            <option value="cat-less-top">Less Amount - Top Quantity</option>
-                            <option value="cat-less-less">Less Amount - Less Quantity</option>
-                        </select>
-                    </div>
-                    <div class="table-responsive mix-table-wrapper">
-                        <table id="mixTable">
-                            <thead>
-                                <tr>
-                                    <th>Product</th>
-                                    <th>Total Qty</th>
-                                    <th>Total Amount</th>
-                                    <th>Category</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                {% if mix_data %}
-                                    {% for item in mix_data %}
-                                    <tr class="mix-row {{ item.class_name }}">
-                                        <td><strong>{{ item.name }}</strong></td>
-                                        <td>{{ item.qty }}</td>
-                                        <td>₱{{ item.total }}</td>
-                                        <td><span class="badge {{ item.class_name }}">{{ item.category }}</span></td>
-                                    </tr>
-                                    {% endfor %}
-                                {% else %}
-                                    <tr><td colspan="4">No sales data to analyze yet.</td></tr>
-                                {% endif %}
-                            </tbody>
-                        </table>
-                    </div>
-                </div>
-            </div>
-        </section>
-
-        <section class="inventory-controls" aria-labelledby="sales-heading">
-            <div class="split">
-                <div class="list-column">
-                    <h2 id="sales-heading">
-                        <span id="transaction-header">Recent Transactions</span>
-                        <button onclick="clearFilters()" class="btn btn-sm btn-outline" style="margin-left: 10px; font-size: 0.8em;">
-                            <i class="fas fa-sync-alt"></i> Reset View
-                        </button>
-                    </h2>
-                    
-                    <div id="no-sales-message" class="no-data-message" style="display: none;">
-                        <i class="fas fa-inbox"></i>
-                        <p><strong>No sales found for this period</strong></p>
-                        <p style="margin-top: 5px;">Try selecting a different date range or check back later.</p>
-                    </div>
-                    
-                    <div class="table-responsive">
-                        <table id="salesTable">
-                            <thead>
-                                <tr>
-                                    <th>Date & Time</th>
-                                    <th>Product & Supplier</th>
-                                    <th>Customer</th>
-                                    <th>Qty</th>
-                                    <th>Total</th>
-                                    <th>Sold By</th>
-                                    <th>Actions</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                {% if sales %}
-                                    {% for sale in sales %}
-                                    <tr class="sale-row" data-date="{{ sale.date }}" data-total="{{ sale.total }}" data-quantity="{{ sale.quantity }}">
-                                        <td>
-                                            <div style="font-weight: 600; color: #333;">{{ sale.date[:10] }}</div>
-                                            <div style="font-size: 0.75em; color: #888;">{{ sale.date[11:] if sale.date|length > 10 else '' }}</div>
-                                        </td>
-                                        <td>
-                                            <strong>{{ sale.product_name }}</strong>
-                                            <div style="font-size: 0.8em; color: #555;">Supplier: {{ sale.supplier_name or 'N/A' }}</div>
-                                        </td>
-                                        <td>
-                                            <span style="color: #0066cc;">
-                                                <i class="fas fa-user"></i> {{ sale.customer_name or 'Walk-in' }}
-                                            </span>
-                                        </td>
-                                        <td>{{ sale.quantity }}</td>
-                                        <td style="font-weight: bold; color: #28a745;">₱{{ sale.total }}</td>
-                                        <td>
-                                            <span class="user-id"><i class="fas fa-user-tag"></i> {{ sale.sold_by }}</span>
-                                        </td>
-                                        <td>
-                                            <button onclick="printReceipt('{{ sale.product_name }}', '{{ sale.quantity }}', '{{ sale.total }}', '{{ sale.date }}', '{{ sale.sold_by }}')" class="btn btn-sm btn-secondary" title="Print Receipt">
-                                                <i class="fas fa-print"></i>
-                                            </button>
-
-                                            <button onclick="openEditModal('{{ sale._id }}', '{{ sale.product_name }}', '{{ sale.quantity }}', '{{ sale.price }}', '{{ sale.customer_name }}')" class="btn btn-sm btn-primary" title="Edit Sale">
-                                                <i class="fas fa-edit"></i>
-                                            </button>
-                                        </td>
-                                    </tr>
-                                    {% endfor %}
-                                {% else %}
-                                    <tr>
-                                        <td colspan="7" style="text-align: center; padding: 40px;">
-                                            <i class="fas fa-shopping-basket" style="font-size: 2em; color: #dee2e6; display: block; margin-bottom: 10px;"></i>
-                                            No sales recorded yet.
-                                        </td>
-                                    </tr>
-                                {% endif %}
-                            </tbody>
-                        </table>
-                    </div>
-                </div>
-
-                <aside class="form-column card add-product-card">
-                    <h3 class="card-title"><i class="fas fa-receipt"></i> Record New Sale</h3>
-                    <form action="{{ url_for('sales_tracking') }}" method="post" class="vertical-form">
-                        <div class="form-row">
-                            <label for="product_select">Product & Supplier</label>
-                            <select id="product_select" name="product_id" required onchange="updatePrice()" style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 4px;">
-                                <option value="" data-price="0" data-stock="0">-- Select Product (Supplier) --</option>
+        <!-- PRIORITY: LARGE RECORD SALE FORM -->
+        <div class="priority-layout">
+            <div class="record-sale-card">
+                <h2>
+                    <i class="fas fa-cash-register"></i>
+                    Record New Sale
+                </h2>
+                
+                <form action="{{ url_for('sales_tracking') }}" method="post">
+                    <div class="sale-form-grid">
+                        <!-- Product Selection -->
+                        <div class="form-field">
+                            <label>
+                                <i class="fas fa-box"></i>
+                                Select Product
+                            </label>
+                            <select id="product_select" name="product_id" required onchange="updatePrice()">
+                                <option value="" data-price="0" data-stock="0">-- Choose Product --</option>
                                 {% if inventory_items %}
                                     {% for item in inventory_items %}
                                         <option value="{{ item._id }}"
@@ -420,46 +460,228 @@
                                         </option>
                                     {% endfor %}
                                 {% else %}
-                                    <option value="" disabled>No products available.</option>
+                                    <option value="" disabled>No products available</option>
                                 {% endif %}
                             </select>
-                            <span class="stock-info" id="stock_display">Select a product to see stock.</span>
+                            <span class="stock-indicator" id="stock_display">Select product first</span>
                         </div>
-                        <div class="form-row two-cols">
-                            <div>
-                                <label for="quantity">Quantity</label>
-                                <input type="number" id="quantity" name="quantity" min="1" required>
-                            </div>
-                            <div>
-                                <label for="price">Price (₱)</label>
-                                <input type="number" id="price" name="price" step="0.01" min="0" required readonly style="background-color: #f9f9f9;">
-                            </div>
+
+                        <!-- Quantity -->
+                        <div class="form-field">
+                            <label>
+                                <i class="fas fa-sort-numeric-up"></i>
+                                Quantity
+                            </label>
+                            <input type="number" id="quantity" name="quantity" min="1" required placeholder="Enter quantity">
                         </div>
-                        <div class="form-row">
-                            <label for="customer_name">Customer (Optional)</label>
+
+                        <!-- Price (Auto-filled) -->
+                        <div class="form-field">
+                            <label>
+                                <i class="fas fa-tag"></i>
+                                Unit Price
+                            </label>
+                            <input type="number" id="price" name="price" step="0.01" min="0" required readonly>
+                        </div>
+
+                        <!-- Customer Name (Optional) -->
+                        <div class="form-field">
+                            <label>
+                                <i class="fas fa-user"></i>
+                                Customer (Optional)
+                            </label>
                             <input type="text" id="customer_name" name="customer_name" placeholder="Enter name for loyalty points">
                         </div>
-                        <div class="form-row form-actions">
-                            <button type="submit" class="btn btn-primary"><i class="fas fa-plus"></i> Record Sale</button>
+
+                        <!-- Submit Buttons -->
+                        <div class="submit-section">
+                            <button type="submit" class="btn-record-sale">
+                                <i class="fas fa-check-circle"></i>
+                                Record Sale
+                            </button>
+                            <button type="reset" class="btn-clear" onclick="resetForm()">
+                                <i class="fas fa-eraser"></i>
+                                Clear
+                            </button>
                         </div>
-                    </form>
-                </aside>
+                    </div>
+                </form>
             </div>
-        </section>
+        </div>
+
+        <!-- QUICK STATS (Always Visible) -->
+        <div class="quick-stats">
+            <div class="stat-box">
+                <h4><i class="fas fa-coins"></i> Today's Sales</h4>
+                <p class="value" id="today-sales">₱0.00</p>
+                <p class="subtitle" id="period-label">Today</p>
+            </div>
+            
+            <div class="stat-box">
+                <h4><i class="fas fa-receipt"></i> Transactions</h4>
+                <p class="value" id="transaction-count">0</p>
+                <p class="subtitle">Sales recorded</p>
+            </div>
+            
+            <div class="stat-box">
+                <h4><i class="fas fa-chart-line"></i> Average Sale</h4>
+                <p class="value" id="average-sale">₱0.00</p>
+                <p class="subtitle">Per transaction</p>
+            </div>
+            
+            <div class="stat-box">
+                <h4><i class="fas fa-box"></i> Items Sold</h4>
+                <p class="value" id="items-sold">0</p>
+                <p class="subtitle">Total quantity</p>
+            </div>
+        </div>
+
+        <!-- DATE FILTERS (Collapsible) -->
+        <div class="analytics-toggle" onclick="toggleAnalytics()">
+            <h3>
+                <i class="fas fa-calendar-alt"></i>
+                View Sales History & Analytics
+            </h3>
+            <i class="fas fa-chevron-down toggle-icon"></i>
+        </div>
+
+        <div class="analytics-content" id="analytics-section">
+            <div class="date-filters">
+                <h3><i class="fas fa-filter"></i> Filter by Date</h3>
+                
+                <div class="filter-buttons">
+                    <button class="filter-btn active" onclick="filterByPeriod('today')">
+                        <i class="fas fa-calendar-day"></i> Today
+                    </button>
+                    <button class="filter-btn" onclick="filterByPeriod('yesterday')">
+                        <i class="fas fa-history"></i> Yesterday
+                    </button>
+                    <button class="filter-btn" onclick="filterByPeriod('week')">
+                        <i class="fas fa-calendar-week"></i> This Week
+                    </button>
+                    <button class="filter-btn" onclick="filterByPeriod('month')">
+                        <i class="fas fa-calendar"></i> This Month
+                    </button>
+                    <button class="filter-btn" onclick="filterByPeriod('all')">
+                        <i class="fas fa-infinity"></i> All Time
+                    </button>
+                </div>
+                
+                <div class="custom-range">
+                    <input type="date" id="start-date" placeholder="Start Date">
+                    <input type="date" id="end-date" placeholder="End Date">
+                    <button onclick="filterByCustomRange()">
+                        <i class="fas fa-filter"></i> Apply
+                    </button>
+                </div>
+            </div>
+
+            <!-- Product Mix Analysis -->
+            <section class="analysis-section">
+                <h2 class="section-title"><i class="fas fa-chart-pie"></i> Product Mix Analysis</h2>
+                <div class="analysis-grid">
+                    <div class="chart-card card">
+                        <h3>Performance Matrix</h3>
+                        <div class="chart-container">
+                            <canvas id="mixChart"></canvas>
+                        </div>
+                    </div>
+
+                    <div class="mix-list-card card">
+                        <div class="mix-header">
+                            <h3>Product Categories</h3>
+                            <select id="mixSorter" onchange="filterMixTable()" class="mix-select">
+                                <option value="all">Show All</option>
+                                <option value="cat-top-top">Top Amount - Top Quantity</option>
+                                <option value="cat-top-less">Top Amount - Less Quantity</option>
+                                <option value="cat-less-top">Less Amount - Top Quantity</option>
+                                <option value="cat-less-less">Less Amount - Less Quantity</option>
+                            </select>
+                        </div>
+                        <div class="table-responsive mix-table-wrapper">
+                            <table id="mixTable">
+                                <thead>
+                                    <tr>
+                                        <th>Product</th>
+                                        <th>Qty</th>
+                                        <th>Amount</th>
+                                        <th>Category</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% if mix_data %}
+                                        {% for item in mix_data %}
+                                        <tr class="mix-row {{ item.class_name }}">
+                                            <td><strong>{{ item.name }}</strong></td>
+                                            <td>{{ item.qty }}</td>
+                                            <td>₱{{ item.total }}</td>
+                                            <td><span class="badge {{ item.class_name }}">{{ item.category }}</span></td>
+                                        </tr>
+                                        {% endfor %}
+                                    {% else %}
+                                        <tr><td colspan="4">No sales data yet</td></tr>
+                                    {% endif %}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Recent Transactions -->
+            <section class="dashboard-section" style="margin-top: 30px;">
+                <h2><i class="fas fa-list"></i> Recent Transactions</h2>
+                <div class="table-responsive">
+                    <table id="salesTable">
+                        <thead>
+                            <tr>
+                                <th>Date & Time</th>
+                                <th>Product</th>
+                                <th>Customer</th>
+                                <th>Qty</th>
+                                <th>Total</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% if sales %}
+                                {% for sale in sales %}
+                                <tr class="sale-row" data-date="{{ sale.date }}" data-total="{{ sale.total }}" data-quantity="{{ sale.quantity }}">
+                                    <td>{{ sale.date }}</td>
+                                    <td><strong>{{ sale.product_name }}</strong></td>
+                                    <td>{{ sale.customer_name or 'Walk-in' }}</td>
+                                    <td>{{ sale.quantity }}</td>
+                                    <td style="font-weight: bold; color: #28a745;">₱{{ sale.total }}</td>
+                                    <td>
+                                        <button onclick="printReceipt('{{ sale.product_name }}', '{{ sale.quantity }}', '{{ sale.total }}', '{{ sale.date }}', '{{ sale.sold_by }}')" class="btn btn-sm btn-secondary" title="Print">
+                                            <i class="fas fa-print"></i>
+                                        </button>
+                                        <button onclick="openEditModal('{{ sale._id }}', '{{ sale.product_name }}', '{{ sale.quantity }}', '{{ sale.price }}', '{{ sale.customer_name }}')" class="btn btn-sm btn-primary" title="Edit">
+                                            <i class="fas fa-edit"></i>
+                                        </button>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            {% else %}
+                                <tr><td colspan="6" style="text-align: center; padding: 30px;">No sales recorded yet</td></tr>
+                            {% endif %}
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+        </div>
     </main>
 </div>
 
+<!-- Edit Sale Modal -->
 <div id="editSaleModal" class="modal">
     <div class="modal-content">
         <span class="close" onclick="closeEditModal()">&times;</span>
         <h3>Edit Sale</h3>
-        <p style="font-size: 0.9em; color: #666; margin-bottom: 15px;">
-            Editing will automatically adjust inventory stock for the specific supplier.
-        </p>
         <form id="editSaleForm" method="POST">
             <div style="margin-bottom: 15px;">
                 <label>Product:</label>
-                <input type="text" id="edit_product_name" disabled style="width: 100%; padding: 8px; background: #f0f0f0; border: 1px solid #ddd;">
+                <input type="text" id="edit_product_name" disabled style="width: 100%; padding: 8px;">
             </div>
             <div style="margin-bottom: 15px;">
                 <label>Quantity:</label>
@@ -470,7 +692,7 @@
                 <input type="number" name="price" id="edit_price" required step="0.01" style="width: 100%; padding: 8px;">
             </div>
             <div style="margin-bottom: 15px;">
-                <label>Customer Name:</label>
+                <label>Customer:</label>
                 <input type="text" name="customer_name" id="edit_customer_name" style="width: 100%; padding: 8px;">
             </div>
             <button type="submit" class="btn btn-primary" style="width: 100%;">Update Sale</button>
@@ -479,11 +701,7 @@
 </div>
 
 <script id="sales-data" type="application/json">
-{
-    "mix_data": {{ mix_data | tojson }},
-    "avg_qty": {{ avg_qty or 0 }},
-    "avg_total": {{ avg_total or 0 }}
-}
+{{ {'mix_data': mix_data, 'avg_qty': avg_qty or 0, 'avg_total': avg_total or 0} | tojson }}
 </script>
 
 <script>
@@ -491,180 +709,12 @@
     let allSalesRows = [];
     let currentPeriod = 'today';
     
-    // Initialize on page load
     document.addEventListener('DOMContentLoaded', function() {
         allSalesRows = Array.from(document.querySelectorAll('.sale-row'));
-        filterByPeriod('today'); // Default to today's sales
+        updateQuickStats();
+        filterByPeriod('today');
     });
 
-    // Date filtering functions
-    function filterByPeriod(period) {
-        currentPeriod = period;
-        
-        // Update active button
-        document.querySelectorAll('.filter-btn').forEach(btn => {
-            btn.classList.remove('active');
-        });
-        event.target.classList.add('active');
-        
-        const now = new Date();
-        let startDate, endDate;
-        let periodLabel = '';
-        
-        switch(period) {
-            case 'today':
-                startDate = new Date(now.setHours(0,0,0,0));
-                endDate = new Date(now.setHours(23,59,59,999));
-                periodLabel = 'Today';
-                break;
-                
-            case 'yesterday':
-                const yesterday = new Date(now);
-                yesterday.setDate(yesterday.getDate() - 1);
-                startDate = new Date(yesterday.setHours(0,0,0,0));
-                endDate = new Date(yesterday.setHours(23,59,59,999));
-                periodLabel = 'Yesterday';
-                break;
-                
-            case 'week':
-                const weekStart = new Date(now);
-                weekStart.setDate(weekStart.getDate() - weekStart.getDay());
-                startDate = new Date(weekStart.setHours(0,0,0,0));
-                endDate = new Date(now.setHours(23,59,59,999));
-                periodLabel = 'This Week';
-                break;
-                
-            case 'month':
-                startDate = new Date(now.getFullYear(), now.getMonth(), 1);
-                endDate = new Date(now.getFullYear(), now.getMonth() + 1, 0, 23, 59, 59, 999);
-                periodLabel = 'This Month';
-                break;
-                
-            case 'all':
-                startDate = new Date('2000-01-01');
-                endDate = new Date('2099-12-31');
-                periodLabel = 'All Time';
-                break;
-        }
-        
-        applyDateFilter(startDate, endDate, periodLabel);
-    }
-    
-    function filterByCustomRange() {
-        const startInput = document.getElementById('start-date').value;
-        const endInput = document.getElementById('end-date').value;
-        
-        if (!startInput || !endInput) {
-            alert('Please select both start and end dates');
-            return;
-        }
-        
-        const startDate = new Date(startInput + 'T00:00:00');
-        const endDate = new Date(endInput + 'T23:59:59');
-        
-        if (startDate > endDate) {
-            alert('Start date cannot be after end date');
-            return;
-        }
-        
-        const periodLabel = `${startInput} to ${endInput}`;
-        
-        // Update buttons
-        document.querySelectorAll('.filter-btn').forEach(btn => {
-            btn.classList.remove('active');
-        });
-        
-        applyDateFilter(startDate, endDate, periodLabel);
-    }
-    
-    function applyDateFilter(startDate, endDate, periodLabel) {
-        let totalSales = 0;
-        let transactionCount = 0;
-        let totalQuantity = 0;
-        let visibleCount = 0;
-        
-        allSalesRows.forEach(row => {
-            const rowDateStr = row.dataset.date;
-            const rowDate = new Date(rowDateStr);
-            
-            if (rowDate >= startDate && rowDate <= endDate) {
-                row.style.display = '';
-                visibleCount++;
-                
-                const total = parseFloat(row.dataset.total || 0);
-                const quantity = parseInt(row.dataset.quantity || 0);
-                
-                totalSales += total;
-                transactionCount++;
-                totalQuantity += quantity;
-            } else {
-                row.style.display = 'none';
-            }
-        });
-        
-        // Update summary cards
-        document.getElementById('total-sales').textContent = '₱' + totalSales.toFixed(2);
-        document.getElementById('transaction-count').textContent = transactionCount;
-        document.getElementById('items-sold').textContent = totalQuantity;
-        document.getElementById('period-display').textContent = periodLabel;
-        
-        const avgSale = transactionCount > 0 ? totalSales / transactionCount : 0;
-        document.getElementById('average-sale').textContent = '₱' + avgSale.toFixed(2);
-        
-        // Update header
-        document.getElementById('transaction-header').textContent = `Transactions - ${periodLabel}`;
-        
-        // Show/hide no data message
-        const noDataMsg = document.getElementById('no-sales-message');
-        const salesTable = document.getElementById('salesTable');
-        
-        if (visibleCount === 0 && allSalesRows.length > 0) {
-            noDataMsg.style.display = 'block';
-            salesTable.style.display = 'none';
-        } else {
-            noDataMsg.style.display = 'none';
-            salesTable.style.display = 'table';
-        }
-    }
-    
-    function clearFilters() {
-        document.getElementById('start-date').value = '';
-        document.getElementById('end-date').value = '';
-        
-        // Show all rows
-        allSalesRows.forEach(row => {
-            row.style.display = '';
-        });
-        
-        // Recalculate totals for all data
-        let totalSales = 0;
-        let transactionCount = allSalesRows.length;
-        let totalQuantity = 0;
-        
-        allSalesRows.forEach(row => {
-            totalSales += parseFloat(row.dataset.total || 0);
-            totalQuantity += parseInt(row.dataset.quantity || 0);
-        });
-        
-        document.getElementById('total-sales').textContent = '₱' + totalSales.toFixed(2);
-        document.getElementById('transaction-count').textContent = transactionCount;
-        document.getElementById('items-sold').textContent = totalQuantity;
-        document.getElementById('period-display').textContent = 'All Time';
-        
-        const avgSale = transactionCount > 0 ? totalSales / transactionCount : 0;
-        document.getElementById('average-sale').textContent = '₱' + avgSale.toFixed(2);
-        
-        document.getElementById('transaction-header').textContent = 'All Transactions';
-        document.getElementById('no-sales-message').style.display = 'none';
-        document.getElementById('salesTable').style.display = 'table';
-        
-        // Reset active button
-        document.querySelectorAll('.filter-btn').forEach(btn => {
-            btn.classList.remove('active');
-        });
-    }
-
-    // Product price update
     function updatePrice() {
         const select = document.getElementById('product_select');
         const priceInput = document.getElementById('price');
@@ -677,92 +727,198 @@
         
         if(price) {
             priceInput.value = price;
-            stockDisplay.textContent = "Available Stock: " + stock;
-            stockDisplay.style.color = (parseInt(stock) <= 5) ? "red" : "#666";
+            const stockNum = parseInt(stock);
+            stockDisplay.textContent = `Available Stock: ${stock}`;
+            stockDisplay.className = 'stock-indicator';
+            if(stockNum <= 5) {
+                stockDisplay.classList.add('low');
+            }
             quantityInput.max = stock;
         } else {
             priceInput.value = "";
-            stockDisplay.textContent = "Select a product to see stock.";
+            stockDisplay.textContent = "Select product first";
+            stockDisplay.className = 'stock-indicator';
         }
     }
 
-    // Chart and Mix Analysis
-    const pageData = JSON.parse(document.getElementById('sales-data').textContent);
-    const rawData = pageData.mix_data;
+    function resetForm() {
+        document.getElementById('stock_display').textContent = 'Select product first';
+        document.getElementById('stock_display').className = 'stock-indicator';
+    }
 
-    const products = rawData.map(item => ({
-        x: item.qty,
-        y: item.total,
-        label: item.name,
-        category: item.category
-    }));
+    function toggleAnalytics() {
+        const toggle = document.querySelector('.analytics-toggle');
+        const content = document.getElementById('analytics-section');
+        
+        toggle.classList.toggle('active');
+        content.classList.toggle('active');
+    }
 
-    const ctx = document.getElementById('mixChart').getContext('2d');
-    const mixChart = new Chart(ctx, {
-        type: 'scatter',
-        data: {
-            datasets: [{
-                label: 'Products',
-                data: products,
-                backgroundColor: products.map(p => {
-                    if(p.category.includes('Top Amount - Top Quantity')) return '#28a745';
-                    if(p.category.includes('Top Amount - Less Quantity')) return '#17a2b8';
-                    if(p.category.includes('Less Amount - Top Quantity')) return '#ffc107';
-                    return '#dc3545';
-                }),
-                pointRadius: 6,
-                pointHoverRadius: 8
-            }]
-        },
-        options: {
-            responsive: true,
-            maintainAspectRatio: false,
-            scales: {
-                x: { title: { display: true, text: 'Total Quantity Sold' } },
-                y: { title: { display: true, text: 'Total Sales Amount (₱)' } }
+    function updateQuickStats() {
+        let total = 0, count = 0, qty = 0;
+        allSalesRows.forEach(row => {
+            if(row.style.display !== 'none') {
+                total += parseFloat(row.dataset.total || 0);
+                count++;
+                qty += parseInt(row.dataset.quantity || 0);
             }
+        });
+        
+        document.getElementById('today-sales').textContent = '₱' + total.toFixed(2);
+        document.getElementById('transaction-count').textContent = count;
+        document.getElementById('items-sold').textContent = qty;
+        document.getElementById('average-sale').textContent = count > 0 ? '₱' + (total/count).toFixed(2) : '₱0.00';
+    }
+
+    function filterByPeriod(period) {
+        currentPeriod = period;
+        document.querySelectorAll('.filter-btn').forEach(btn => btn.classList.remove('active'));
+        event.target.classList.add('active');
+        
+        const now = new Date();
+        let startDate, endDate, label = '';
+        
+        switch(period) {
+            case 'today':
+                startDate = new Date(now.setHours(0,0,0,0));
+                endDate = new Date(now.setHours(23,59,59,999));
+                label = 'Today';
+                break;
+            case 'yesterday':
+                const yesterday = new Date(now);
+                yesterday.setDate(yesterday.getDate() - 1);
+                startDate = new Date(yesterday.setHours(0,0,0,0));
+                endDate = new Date(yesterday.setHours(23,59,59,999));
+                label = 'Yesterday';
+                break;
+            case 'week':
+                const weekStart = new Date(now);
+                weekStart.setDate(weekStart.getDate() - weekStart.getDay());
+                startDate = new Date(weekStart.setHours(0,0,0,0));
+                endDate = new Date(now.setHours(23,59,59,999));
+                label = 'This Week';
+                break;
+            case 'month':
+                startDate = new Date(now.getFullYear(), now.getMonth(), 1);
+                endDate = new Date(now.getFullYear(), now.getMonth() + 1, 0, 23, 59, 59);
+                label = 'This Month';
+                break;
+            case 'all':
+                startDate = new Date('2000-01-01');
+                endDate = new Date('2099-12-31');
+                label = 'All Time';
+                break;
         }
-    });
+        
+        applyFilter(startDate, endDate, label);
+    }
+
+    function filterByCustomRange() {
+        const start = document.getElementById('start-date').value;
+        const end = document.getElementById('end-date').value;
+        
+        if(!start || !end) {
+            alert('Please select both dates');
+            return;
+        }
+        
+        const startDate = new Date(start + 'T00:00:00');
+        const endDate = new Date(end + 'T23:59:59');
+        const label = `${start} to ${end}`;
+        
+        document.querySelectorAll('.filter-btn').forEach(btn => btn.classList.remove('active'));
+        applyFilter(startDate, endDate, label);
+    }
+
+    function applyFilter(startDate, endDate, label) {
+        allSalesRows.forEach(row => {
+            const rowDate = new Date(row.dataset.date);
+            row.style.display = (rowDate >= startDate && rowDate <= endDate) ? '' : 'none';
+        });
+        
+        document.getElementById('period-label').textContent = label;
+        updateQuickStats();
+    }
 
     function filterMixTable() {
-        const filterValue = document.getElementById('mixSorter').value;
-        const rows = document.querySelectorAll('.mix-row');
-        rows.forEach(row => {
-            row.style.display = (filterValue === 'all' || row.classList.contains(filterValue)) ? '' : 'none';
+        const filter = document.getElementById('mixSorter').value;
+        document.querySelectorAll('.mix-row').forEach(row => {
+            row.style.display = (filter === 'all' || row.classList.contains(filter)) ? '' : 'none';
         });
     }
 
-    // Modal Functions
     function openEditModal(id, product, qty, price, customer) {
         document.getElementById('editSaleModal').style.display = 'block';
         document.getElementById('editSaleForm').action = '/sales/' + id + '/edit';
         document.getElementById('edit_product_name').value = product;
         document.getElementById('edit_quantity').value = qty;
         document.getElementById('edit_price').value = price;
-        if(customer === 'None' || customer === 'Walk-in Customer') customer = '';
-        document.getElementById('edit_customer_name').value = customer;
+        document.getElementById('edit_customer_name').value = (customer === 'None' || customer === 'Walk-in Customer') ? '' : customer;
     }
 
     function closeEditModal() {
         document.getElementById('editSaleModal').style.display = 'none';
     }
 
-    window.onclick = function(event) {
-        if (event.target == document.getElementById('editSaleModal')) closeEditModal();
-    }
-
-    // Print Receipt
     function printReceipt(item, qty, total, date, cashier) {
-        var win = window.open('', '', 'height=500,width=400');
-        win.document.write('<html><head><title>Receipt</title><style>body{font-family: monospace; text-align: center; padding: 20px;} .line{border-bottom: 1px dashed #000; margin: 10px 0;} p{margin: 5px 0;}</style></head><body>');
-        win.document.write('<h2>Tindahan ni Galve</h2><p>Xavier University</p><div class="line"></div>');
-        win.document.write('<p style="text-align:left;">Item: ' + item + '</p>');
-        win.document.write('<p style="text-align:left;">Qty: ' + qty + '</p>');
-        win.document.write('<p style="text-align:left;">TOTAL: ₱' + total + '</p>');
-        win.document.write('<div class="line"></div><p>Date: ' + date + '</p><p>Cashier: ' + cashier + '</p><div class="line"></div><p><i>Thank you!</i></p></body></html>');
+        const win = window.open('', '', 'height=500,width=400');
+        win.document.write(`
+            <html>
+            <head>
+                <title>Receipt</title>
+                <style>
+                    body{font-family: monospace; text-align: center; padding: 20px;}
+                    .line{border-bottom: 1px dashed #000; margin: 10px 0;}
+                    p{margin: 5px 0;}
+                </style>
+            </head>
+            <body>
+                <h2>Tindahan ni Galve</h2>
+                <p>Xavier University</p>
+                <div class="line"></div>
+                <p style="text-align:left;">Item: ${item}</p>
+                <p style="text-align:left;">Qty: ${qty}</p>
+                <p style="text-align:left;">TOTAL: ₱${total}</p>
+                <div class="line"></div>
+                <p>Date: ${date}</p>
+                <p>Cashier: ${cashier}</p>
+                <div class="line"></div>
+                <p><i>Thank you!</i></p>
+            </body>
+            </html>
+        `);
         win.document.close();
         win.print();
     }
+
+    // Chart
+    const pageData = JSON.parse(document.getElementById('sales-data').textContent);
+    const products = pageData.mix_data.map(item => ({
+        x: item.qty,
+        y: item.total,
+        label: item.name
+    }));
+
+    const ctx = document.getElementById('mixChart').getContext('2d');
+    new Chart(ctx, {
+        type: 'scatter',
+        data: {
+            datasets: [{
+                label: 'Products',
+                data: products,
+                backgroundColor: products.map(() => '#667eea'),
+                pointRadius: 6
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: {
+                x: { title: { display: true, text: 'Quantity' } },
+                y: { title: { display: true, text: 'Amount (₱)' } }
+            }
+        }
+    });
 </script>
 
 </body>

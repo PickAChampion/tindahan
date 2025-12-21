@@ -128,6 +128,12 @@ def auth():
                 flash('Invalid email or password', 'error')
                 return redirect(url_for('auth'))
             
+            # 🔒 SECURITY FIX: Check if user is still authorized
+            is_authorized = db.employees.find_one({'email': login_input})
+            if not is_authorized:
+                flash('⚠️ Your account has been deactivated. Contact the administrator for access.', 'error')
+                return redirect(url_for('auth'))
+            
             session['user_id'] = str(user['_id'])
             session['first_name'] = user.get('first_name', '')
             session['last_name'] = user.get('last_name', '')
@@ -490,7 +496,39 @@ def sales_tracking():
             flash("Invalid product or insufficient stock.", "error")
             return redirect(url_for('sales_tracking'))
 
-        # Record Sale logic (Simplified for brevity, keep your loyalty logic here)
+        # 🔧 FIX: LOYALTY POINTS LOGIC
+        final_customer_name = customer_name_input.strip() if customer_name_input else "Walk-in Customer"
+        
+        # If customer name provided, update their loyalty points
+        if customer_name_input and customer_name_input.strip():
+            # Find or create customer
+            customer = db.customers.find_one({
+                "name": {"$regex": f"^{final_customer_name}$", "$options": "i"}
+            })
+            
+            if customer:
+                # Add 1 point per item purchased
+                current_points = customer.get('loyalty_points', 0)
+                new_points = current_points + quantity
+                
+                # Update customer's loyalty points
+                db.customers.update_one(
+                    {'_id': customer['_id']},
+                    {'$set': {'loyalty_points': new_points}}
+                )
+                
+                # Check if they earned a free item
+                if new_points >= 10:
+                    flash(f'🎉 {final_customer_name} earned a FREE ITEM! ({new_points} points)', 'success')
+                else:
+                    flash(f'✓ Sale recorded! {final_customer_name} now has {new_points} loyalty points.', 'success')
+            else:
+                # Customer not in database, just record sale
+                flash(f'Sale recorded! Add {final_customer_name} to customer list to track loyalty points.', 'info')
+        else:
+            flash("Sale recorded for walk-in customer!", "success")
+
+        # Record Sale in database
         db.sales.insert_one({
             "product_id": ObjectId(product_id),
             "product_name": product['product_name'],
@@ -498,20 +536,20 @@ def sales_tracking():
             "quantity": quantity,
             "price": price,
             "total": round(quantity * price, 2),
-            "customer_name": customer_name_input or "Walk-in Customer",
+            "customer_name": final_customer_name,
             "sold_by": session.get('email'),
             "date": datetime.now().strftime("%Y-%m-%d %H:%M:%S")
         })
 
+        # Update inventory
         db.products.update_one({"_id": ObjectId(product_id)}, {"$inc": {"quantity": -quantity}})
-        flash("Sale recorded!", "success")
+        
         return redirect(url_for('sales_tracking'))
 
     # --- GET REQUEST (VIEWING THE PAGE) ---
-    # 2. Fetch all sales for the list
+    # (Rest of the code stays the same...)
     sales = list(db.sales.find().sort("date", -1))
 
-    # 3. CALCULATE ANALYTICS (This fixes the NameError)
     product_stats = {}
     for item in inventory_items:
         p_name = item.get('product_name', 'Unknown')
@@ -526,7 +564,6 @@ def sales_tracking():
         product_stats[p_name]['qty'] += int(sale.get('quantity', 0))
         product_stats[p_name]['total'] += float(sale.get('total', 0.0))
 
-    # 4. Calculate Averages
     total_unique = len(product_stats)
     if total_unique > 0:
         avg_qty = sum(p['qty'] for p in product_stats.values()) / total_unique
@@ -535,7 +572,6 @@ def sales_tracking():
         avg_qty = 0
         avg_total = 0
 
-    # 5. Build mix_data for the template
     mix_data = []
     for p in product_stats.values():
         is_high_qty = p['qty'] >= avg_qty
@@ -553,7 +589,6 @@ def sales_tracking():
 
     mix_data.sort(key=lambda x: x['total'], reverse=True)
 
-    # 6. Pass everything to the HTML
     return render_template(
         "sales_tracking.html",
         sales=sales,
@@ -780,10 +815,44 @@ def add_authorized_employee():
 
 @app.route('/settings/employees/<id>/delete', methods=['POST'])
 @login_required
-@role_required(['Admin']) # FIXED: Access restricted to Admin only
+@role_required(['Admin'])
 def remove_authorized_employee(id):
-    db.employees.delete_one({'_id': ObjectId(id)})
-    flash('Employee removed from authorization list.', 'info')
+    """
+    🔒 BUG FIX: Remove employee from authorization list AND delete their user account
+    This prevents deactivated employees from logging in.
+    """
+    try:
+        # Step 1: Get the employee record first
+        employee = db.employees.find_one({'_id': ObjectId(id)})
+        
+        if not employee:
+            flash('Employee not found.', 'error')
+            return redirect(url_for('settings'))
+        
+        employee_email = employee.get('email')
+        
+        # Step 2: Remove from employees (authorization whitelist)
+        db.employees.delete_one({'_id': ObjectId(id)})
+        
+        # Step 3: Delete their actual user account (THIS IS THE FIX!)
+        user_result = db.users.delete_one({'email': employee_email})
+        
+        # Step 4: Log them out if they're currently logged in
+        # (In case they're the one being removed)
+        if session.get('email') == employee_email:
+            session.clear()
+            flash('Your account has been deactivated.', 'warning')
+            return redirect(url_for('auth'))
+        
+        # Step 5: Success message
+        if user_result.deleted_count > 0:
+            flash(f'✓ {employee_email} removed and account deactivated successfully.', 'success')
+        else:
+            flash(f'✓ {employee_email} removed from authorization list.', 'info')
+        
+    except Exception as e:
+        flash(f'Error removing employee: {str(e)}', 'error')
+    
     return redirect(url_for('settings'))
 
 @app.route('/change-password', methods=['POST'])
@@ -996,4 +1065,4 @@ def initialize_admin():
     return f"RECOVERY SUCCESS! {admin_email} has been re-authorized. Go to /auth and Sign Up now!"
 
 if __name__ == '__main__':
-    app.run(debug=True)
+    app.run(host='0.0.0.0', port=5000, debug=True)
